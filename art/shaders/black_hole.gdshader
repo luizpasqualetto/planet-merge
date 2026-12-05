@@ -28,7 +28,7 @@ void fragment() {
 	float a = atan(p.y, p.x);
 	float t = TIME * detail;
 	float u = a + 2.6 / max(r, 0.01) - t * 0.7;
-	float st = fbm(vec3(cos(u) * 1.6 * r, sin(u) * 1.6 * r, r * 5.0), pix ? 4 : 5);
+	float st = fbm(vec3(cos(u) * 1.6 * r, sin(u) * 1.6 * r, r * 5.0), detail < 0.5 ? 3 : (pix ? 4 : 5));
 	float fall = pow(clamp((3.3 - r) / 2.15, 0.0, 1.0), 1.5);
 	float dop = 0.55 + 0.45 * cos(a - 2.45);
 	float I = fall * (0.35 + st * 1.25) * dop * 1.25;

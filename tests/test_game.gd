@@ -21,6 +21,9 @@ func _ready() -> void:
 	await _test_menus_load()
 	await _test_art_style_switch()
 	await _test_sounds()
+	await _test_portuguese()
+	_test_site_language()
+	await _test_performance_mode()
 	print("RESULT: ", "FAIL (%d)" % failures if failures else "ALL PASSED")
 	get_tree().quit(1 if failures else 0)
 
@@ -310,3 +313,117 @@ func _test_sounds() -> void:
 	_check(Audio.last_played == "ui", "menu buttons click")
 	btn.queue_free()
 	Settings.set_art_style(before)
+
+
+## Every word a player can see, in PT-BR: nothing left as a raw key or in English.
+func _test_portuguese() -> void:
+	var before := Settings.language
+	Settings.set_language("pt_BR")
+	var csv := FileAccess.open("res://i18n/translations.csv", FileAccess.READ)
+	var empty := []
+	csv.get_csv_line()
+	while not csv.eof_reached():
+		var row := csv.get_csv_line()
+		if row.size() >= 3 and row[0] != "" and row[2].strip_edges() == "":
+			empty.append(row[0])
+	_check(empty.is_empty(), "every key has a PT-BR translation %s" % [empty])
+	var bad := []
+	for path in ["res://menus/main_menu/main_menu.tscn", "res://menus/settings/settings.tscn", "res://menus/highscores/highscores.tscn"]:
+		var scene: Node = load(path).instantiate()
+		add_child(scene)
+		await get_tree().process_frame
+		bad.append_array(_untranslated(scene))
+		scene.queue_free()
+	var g := await _new_game()
+	g.add_score(10, C, Color.WHITE)
+	g.add_score(10, C, Color.WHITE)
+	g.get_node("PauseMenu").open()
+	await get_tree().process_frame
+	bad.append_array(_untranslated(g))
+	g.get_node("PauseMenu").close()
+	get_tree().paused = false
+	g._end_run()
+	await get_tree().process_frame
+	bad.append_array(_untranslated(g))
+	_check(bad.is_empty(), "no English or raw keys show in PT-BR %s" % [bad])
+	Settings.set_language("en_US")
+	await get_tree().process_frame
+	_check(not _untranslated(g).is_empty(), "the PT-BR check does catch English text")
+	await _free(g)
+	Settings.set_language(before)
+
+
+## Visible text that is a missing key or an English string, skipping the debug
+## panel (a developer tool) and text that's the same in both languages.
+func _untranslated(root: Node) -> Array:
+	var out := []
+	var same := ["Planet Merge", "EN", "PT", "Pixel", "II", "DBG"]
+	var stack: Array[Node] = [root]
+	while not stack.is_empty():
+		var n: Node = stack.pop_back()
+		if n.name == "DebugPanel":
+			continue
+		stack.append_array(n.get_children())
+		if not (n is Control) or not (n as Control).is_visible_in_tree():
+			continue
+		var texts := []
+		if n is Label or n is Button:
+			texts.append(n.text)
+		if n is LineEdit:
+			texts.append(n.placeholder_text)
+		for t in texts:
+			var shown: String = (n as Control).atr(t) if (n as Control).auto_translate_mode != Node.AUTO_TRANSLATE_MODE_DISABLED else t
+			for line in shown.split("\n"):
+				var w := line.strip_edges()
+				if w == "" or w in same or w.is_valid_float() or w.is_valid_int():
+					continue
+				if w == w.to_upper() and "_" in w:
+					out.append(w)
+				elif _is_english(w):
+					out.append(w)
+	return out
+
+
+var _english := {}
+
+
+## True for English text whose PT-BR translation is different.
+func _is_english(w: String) -> bool:
+	if _english.is_empty():
+		var f := FileAccess.open("res://i18n/translations.csv", FileAccess.READ)
+		f.get_csv_line()
+		while not f.eof_reached():
+			var row := f.get_csv_line()
+			if row.size() >= 3 and row[1] != row[2]:
+				_english[row[1]] = true
+	return _english.has(w)
+
+
+func _test_site_language() -> void:
+	var before := [Settings.language, Settings.site_language_seen]
+	Settings.site_language_seen = "pt"
+	Settings.set_language("en_US")
+	_check(Settings.site_language_seen == "en", "switching language in game records it for the portfolio too")
+	Settings.language = before[0]
+	Settings.site_language_seen = before[1]
+	TranslationServer.set_locale(Settings.language)
+
+
+func _test_performance_mode() -> void:
+	var before := Settings.performance_mode
+	var g := await _new_game()
+	g._spawn_planet(6, C + Vector2(0, -140))
+	await get_tree().process_frame
+	var star: Sprite2D = g.get_node("Starfield")
+	_check(star.material != null and star.material.get_shader_parameter("layer") == 2, "the nebula haze is baked once and only the stars are drawn live")
+	Settings.set_performance_mode(true)
+	await get_tree().process_frame
+	var m := (_planets(g)[0].get_node("View") as BodyView).material as ShaderMaterial
+	_check(m.get_shader_parameter("detail") == 0.0, "performance mode drops shader detail on bodies")
+	_check(star.material == null, "performance mode bakes the whole backdrop, stars included")
+	_check(get_window().content_scale_mode == Window.CONTENT_SCALE_MODE_VIEWPORT, "performance mode draws at 720x1280 and scales up")
+	Settings.set_performance_mode(false)
+	await get_tree().process_frame
+	_check(get_window().content_scale_mode == Window.CONTENT_SCALE_MODE_CANVAS_ITEMS and m.get_shader_parameter("detail") == 1.0, "turning it off restores full detail")
+	Settings.set_performance_mode(before)
+	await _free(g)

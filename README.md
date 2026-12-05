@@ -37,6 +37,17 @@ the picks in `tools/render_sounds.js`, then run
 `node tools/render_sounds.js /tmp/wav` (needs Playwright) and convert to OGG with
 ffmpeg as described at the top of that script.
 
+**Languages.** EN-US and PT-BR from `i18n/translations.csv`. The game opens in
+the language picked on the portfolio (localStorage `lang`), and a change made on
+the site later still wins over the one saved in the game. Switching in the game
+writes it back, so "Back to site" lands in the same language.
+
+**Performance mode.** On by default for visitors who prefer reduced motion. It
+draws at 720x1280 and scales up instead of at the screen's full resolution,
+bakes the whole backdrop into one texture, freezes animated surfaces and drops
+clouds, glow and merge particles. In both modes the nebula haze is rendered once
+and only the stars are drawn live.
+
 **Debug tools.** Press **F3** in a run, or turn on Settings → Debug tools and tap
 **DBG** in the HUD. Pick a tier to hold (every throw uses it), spawn one at the
 centre, clear the pile, and tune gravity, flight/settled drag, hole spin and max

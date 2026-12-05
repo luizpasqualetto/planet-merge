@@ -53,6 +53,10 @@ func snap(p: Vector2) -> Vector2:
 
 
 func _apply() -> void:
+	# Performance mode draws at the game's own 720x1280 and scales the result up,
+	# instead of at the screen's full resolution (up to 3x the pixels on phones).
+	get_window().content_scale_mode = Window.CONTENT_SCALE_MODE_VIEWPORT if Settings.performance_mode \
+			else Window.CONTENT_SCALE_MODE_CANVAS_ITEMS
 	get_tree().root.theme = THEMES[style()]
 	_theme_tree(get_tree().root)
 	changed.emit()
