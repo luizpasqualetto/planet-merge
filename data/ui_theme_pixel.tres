@@ -4,10 +4,10 @@
 [ext_resource type="FontFile" path="res://assets/fonts/PixelifySans-Regular.woff2" id="2_jm4k5"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_tt8j2"]
-content_margin_left = 28.0
-content_margin_top = 14.0
-content_margin_right = 28.0
-content_margin_bottom = 14.0
+content_margin_left = 32.0
+content_margin_top = 18.0
+content_margin_right = 32.0
+content_margin_bottom = 18.0
 bg_color = Color(0.047058824, 0.08235294, 0.1882353, 1)
 border_width_left = 3
 border_width_top = 3
@@ -18,10 +18,10 @@ shadow_offset = Vector2(3, 3)
 anti_aliasing = false
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_uv82k"]
-content_margin_left = 28.0
-content_margin_top = 14.0
-content_margin_right = 28.0
-content_margin_bottom = 14.0
+content_margin_left = 32.0
+content_margin_top = 18.0
+content_margin_right = 32.0
+content_margin_bottom = 18.0
 bg_color = Color(0.22745098, 0.039215688, 0.07058824, 1)
 border_width_left = 3
 border_width_top = 3
@@ -32,10 +32,10 @@ shadow_offset = Vector2(3, 3)
 anti_aliasing = false
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_p03tv"]
-content_margin_left = 28.0
-content_margin_top = 14.0
-content_margin_right = 28.0
-content_margin_bottom = 14.0
+content_margin_left = 32.0
+content_margin_top = 18.0
+content_margin_right = 32.0
+content_margin_bottom = 18.0
 bg_color = Color(0.08627451, 0.14117648, 0.2901961, 1)
 border_width_left = 3
 border_width_top = 3
@@ -46,10 +46,10 @@ shadow_offset = Vector2(3, 3)
 anti_aliasing = false
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_ay1ow"]
-content_margin_left = 28.0
-content_margin_top = 14.0
-content_margin_right = 28.0
-content_margin_bottom = 14.0
+content_margin_left = 32.0
+content_margin_top = 18.0
+content_margin_right = 32.0
+content_margin_bottom = 18.0
 bg_color = Color(0.3529412, 0.07058824, 0.10980392, 1)
 border_width_left = 3
 border_width_top = 3
@@ -129,7 +129,11 @@ border_color = Color(0.56078434, 0.827451, 1, 1)
 shadow_offset = Vector2(3, 3)
 anti_aliasing = false
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_xhwyh"]
+[sub_resource type="FontVariation" id="FontVariation_xhwyh"]
+base_font = ExtResource("1_yqgki")
+spacing_glyph = 2
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_igo0p"]
 content_margin_left = 12.0
 content_margin_top = 12.0
 content_margin_right = 12.0
@@ -143,7 +147,7 @@ border_color = Color(0.8, 0.11, 0.11, 1)
 shadow_offset = Vector2(3, 3)
 anti_aliasing = false
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_igo0p"]
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_tofsi"]
 content_margin_left = 12.0
 content_margin_top = 12.0
 content_margin_right = 12.0
@@ -157,11 +161,11 @@ border_color = Color(0.56078434, 0.827451, 1, 1)
 shadow_offset = Vector2(3, 3)
 anti_aliasing = false
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_tofsi"]
-content_margin_left = 30.0
-content_margin_top = 30.0
-content_margin_right = 30.0
-content_margin_bottom = 30.0
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_psfp2"]
+content_margin_left = 34.0
+content_margin_top = 34.0
+content_margin_right = 34.0
+content_margin_bottom = 34.0
 bg_color = Color(0.047058824, 0.08235294, 0.1882353, 0.92)
 border_width_left = 3
 border_width_top = 3
@@ -171,12 +175,17 @@ border_color = Color(0.56078434, 0.827451, 1, 1)
 shadow_offset = Vector2(3, 3)
 anti_aliasing = false
 
+[sub_resource type="FontVariation" id="FontVariation_kt74c"]
+base_font = ExtResource("2_jm4k5")
+spacing_glyph = 2
+spacing_space = 6
+
 [resource]
-default_font = ExtResource("2_jm4k5")
-default_font_size = 30
+default_font = SubResource("FontVariation_kt74c")
+default_font_size = 34
 BestLabel/base_type = &"Label"
 BestLabel/colors/font_color = Color(1, 0.8117647, 0.5411765, 1)
-BestLabel/font_sizes/font_size = 30
+BestLabel/font_sizes/font_size = 34
 Button/colors/font_color = Color(0.9137255, 0.92941177, 1, 1)
 Button/colors/font_disabled_color = Color(0.6039216, 0.6392157, 0.78039217, 1)
 Button/colors/font_focus_color = Color(1, 0.41568628, 0.41568628, 1)
@@ -194,8 +203,8 @@ CheckButton/colors/font_hover_pressed_color = Color(0.9137255, 0.92941177, 1, 1)
 CheckButton/colors/font_pressed_color = Color(0.9137255, 0.92941177, 1, 1)
 CheckButton/styles/focus = SubResource("StyleBoxFlat_icery")
 DimLabel/base_type = &"Label"
-DimLabel/colors/font_color = Color(0.78431374, 0.8117647, 0.9411765, 1)
-DimLabel/font_sizes/font_size = 24
+DimLabel/colors/font_color = Color(0.8392157, 0.8627451, 0.9607843, 1)
+DimLabel/font_sizes/font_size = 28
 HSlider/styles/focus = SubResource("StyleBoxFlat_unpia")
 HSlider/styles/grabber_area = SubResource("StyleBoxFlat_apkta")
 HSlider/styles/grabber_area_highlight = SubResource("StyleBoxFlat_l326n")
@@ -206,25 +215,25 @@ HeroLabel/colors/font_shadow_color = Color(0.22745098, 0.039215688, 0.07058824, 
 HeroLabel/constants/line_spacing = 18
 HeroLabel/constants/shadow_offset_x = 6
 HeroLabel/constants/shadow_offset_y = 6
-HeroLabel/font_sizes/font_size = 56
-HeroLabel/fonts/font = ExtResource("1_yqgki")
+HeroLabel/font_sizes/font_size = 60
+HeroLabel/fonts/font = SubResource("FontVariation_xhwyh")
 Label/colors/font_color = Color(0.9137255, 0.92941177, 1, 1)
 LineEdit/colors/caret_color = Color(0.56078434, 0.827451, 1, 1)
 LineEdit/colors/font_color = Color(0.9137255, 0.92941177, 1, 1)
 LineEdit/colors/font_placeholder_color = Color(0.6039216, 0.6392157, 0.78039217, 1)
 LineEdit/constants/caret_width = 3
-LineEdit/styles/focus = SubResource("StyleBoxFlat_xhwyh")
-LineEdit/styles/normal = SubResource("StyleBoxFlat_igo0p")
-PanelContainer/styles/panel = SubResource("StyleBoxFlat_tofsi")
+LineEdit/styles/focus = SubResource("StyleBoxFlat_igo0p")
+LineEdit/styles/normal = SubResource("StyleBoxFlat_tofsi")
+PanelContainer/styles/panel = SubResource("StyleBoxFlat_psfp2")
 PopupLabel/base_type = &"Label"
 PopupLabel/colors/font_color = Color(1, 0.8235294, 0.47843137, 1)
 PopupLabel/colors/font_outline_color = Color(0.101960786, 0.039215688, 0.023529412, 1)
 PopupLabel/constants/outline_size = 9
-PopupLabel/font_sizes/font_size = 30
+PopupLabel/font_sizes/font_size = 36
 ScoreLabel/base_type = &"Label"
 ScoreLabel/colors/font_color = Color(1, 0.8117647, 0.5411765, 1)
-ScoreLabel/font_sizes/font_size = 42
+ScoreLabel/font_sizes/font_size = 48
 TitleLabel/base_type = &"Label"
 TitleLabel/colors/font_color = Color(0.9137255, 0.92941177, 1, 1)
-TitleLabel/font_sizes/font_size = 30
-TitleLabel/fonts/font = ExtResource("1_yqgki")
+TitleLabel/font_sizes/font_size = 34
+TitleLabel/fonts/font = SubResource("FontVariation_xhwyh")

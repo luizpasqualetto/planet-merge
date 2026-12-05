@@ -106,15 +106,22 @@ func _pbox(fill: Color, border: Color, pad: int) -> StyleBoxFlat:
 
 
 func _pixel_theme() -> void:
-	var body: FontFile = load("res://assets/fonts/PixelifySans-Regular.woff2")
-	var hero: FontFile = load("res://assets/fonts/PressStart2P-Regular.woff2")
+	# Pixel fonts get a little extra letter and word spacing so they stay
+	# readable when the window scales the game down on phones.
+	var body := FontVariation.new()
+	body.base_font = load("res://assets/fonts/PixelifySans-Regular.woff2")
+	body.spacing_glyph = 2
+	body.spacing_space = 6
+	var hero := FontVariation.new()
+	hero.base_font = load("res://assets/fonts/PressStart2P-Regular.woff2")
+	hero.spacing_glyph = 2
 	var th := Theme.new()
 	th.default_font = body
-	th.default_font_size = 30
-	th.set_stylebox("panel", "PanelContainer", _pbox(Color(NAVY, 0.92), ICE, 30))
-	var normal := _pbox(NAVY, ICE, 14)
-	normal.content_margin_left = 28
-	normal.content_margin_right = 28
+	th.default_font_size = 34
+	th.set_stylebox("panel", "PanelContainer", _pbox(Color(NAVY, 0.92), ICE, 34))
+	var normal := _pbox(NAVY, ICE, 18)
+	normal.content_margin_left = 32
+	normal.content_margin_right = 32
 	var hover := normal.duplicate()
 	hover.bg_color = NAVY_HI
 	var focus := normal.duplicate()
@@ -145,15 +152,15 @@ func _pixel_theme() -> void:
 	th.set_stylebox("grabber_area", "HSlider", _pbox(ICE, ICE, 3))
 	th.set_stylebox("grabber_area_highlight", "HSlider", _pbox(Color.WHITE, ICE, 3))
 	th.set_stylebox("focus", "HSlider", _pbox(Color(0, 0, 0, 0), RED, 4))
-	_variation(th, "ScoreLabel", GOLD, 42)
-	_variation(th, "BestLabel", GOLD, 30)
-	_variation(th, "DimLabel", Color("#c8cff0"), 24)
-	_variation(th, "TitleLabel", INK, 30)
+	_variation(th, "ScoreLabel", GOLD, 48)
+	_variation(th, "BestLabel", GOLD, 34)
+	_variation(th, "DimLabel", Color("#d6dcf5"), 28)
+	_variation(th, "TitleLabel", INK, 34)
 	th.set_font("font", "TitleLabel", hero)
-	_variation(th, "PopupLabel", Color("#ffd27a"), 30)
+	_variation(th, "PopupLabel", Color("#ffd27a"), 36)
 	th.set_constant("outline_size", "PopupLabel", 9)
 	th.set_color("font_outline_color", "PopupLabel", Color("#1a0a06"))
-	_variation(th, "HeroLabel", Color("#ffd27a"), 56)
+	_variation(th, "HeroLabel", Color("#ffd27a"), 60)
 	th.set_font("font", "HeroLabel", hero)
 	th.set_color("font_shadow_color", "HeroLabel", WINE)
 	th.set_constant("shadow_offset_x", "HeroLabel", 6)

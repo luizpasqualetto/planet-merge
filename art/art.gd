@@ -59,7 +59,7 @@ func _apply() -> void:
 
 
 func _theme_node(n: Node) -> void:
-	if n is Control and not n.get_parent() is Control:
+	if n is Control and not n.get_parent() is Control and not n.has_meta("own_theme"):
 		(n as Control).theme = THEMES[style()]
 
 

@@ -13,7 +13,7 @@ dest_files=["res://.godot/imported/PressStart2P-Regular.woff2-ce8a55ba39a3d24383
 [params]
 
 Rendering=null
-antialiasing=0
+antialiasing=1
 generate_mipmaps=false
 disable_embedded_bitmaps=true
 multichannel_signed_distance_field=false
