@@ -35,6 +35,10 @@ window/size/window_height_override=720
 window/stretch/mode="canvas_items"
 window/handheld/orientation=1
 
+[dotnet]
+
+project/assembly_name="Planet Merge"
+
 [gui]
 
 theme/custom="res://data/ui_theme.tres"
