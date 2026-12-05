@@ -107,7 +107,7 @@ func _test_two_suns() -> void:
 func _throw_and_compare(g: Node, at_angle: float, p: float) -> float:
 	var th = g.get_node("Thrower")
 	th.enabled = true
-	th.current = 3
+	th.current = 5  # bigger than anything the small pile can merge into
 	th.angle = at_angle
 	th.power = p
 	th._update_preview()
@@ -152,8 +152,14 @@ func _test_strong_throw_still_lands() -> void:
 	th.throw()
 	await get_tree().process_frame
 	var body: Planet = _planets(g).back()
-	await _frames(600)
-	_check(is_instance_valid(body) and body.settled, "a full-power throw still falls in and settles")
+	var start := Time.get_ticks_msec()
+	for i in 600:
+		await get_tree().physics_frame
+		if body.settled:
+			break
+	var secs := (Time.get_ticks_msec() - start) / 1000.0
+	_check(body.settled, "a full-power throw into an empty arena still falls in and settles")
+	_check(secs < 4.5, "it lands within 4.5 s of real time (took %.1f s)" % secs)
 	await _free(g)
 
 

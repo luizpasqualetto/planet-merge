@@ -3,7 +3,7 @@
 [ext_resource type="Script" path="res://game/arena/arena.gd" id="1"]
 
 [sub_resource type="CircleShape2D" id="hole"]
-radius = 44.0
+radius = 36.0
 
 [sub_resource type="CircleShape2D" id="field"]
 radius = 2000.0
