@@ -18,6 +18,12 @@ const MAX_SIDE_SPEED := 560.0
 const INWARD_SPEED := 60.0
 ## Dragging this far along the orbit (radians) gives full power.
 const FULL_SWEEP := 0.9
+## The pointer only aims while it is within this many pixels of the orbit, so
+## moving across the middle of the screen doesn't swing the throw spot around.
+const AIM_BAND := 80.0
+## While dragging, the pointer must stay this far from the hole to count;
+## near the centre its angle jumps too much to read as a drag.
+const DRAG_MIN_DISTANCE := 120.0
 const KEY_TURN := 1.8
 const KEY_POWER := 1.2
 const PREVIEW_STEPS := 900
@@ -71,11 +77,22 @@ func _pointer_angle() -> float:
 	return (get_global_mouse_position() - Arena.CENTER).angle()
 
 
+func _pointer_distance() -> float:
+	return get_global_mouse_position().distance_to(Arena.CENTER)
+
+
+func _in_aim_band() -> bool:
+	return absf(_pointer_distance() - Arena.ORBIT_RADIUS) <= AIM_BAND
+
+
 func _unhandled_input(event: InputEvent) -> void:
 	if not enabled:
 		return
 	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
 		if event.pressed:
+			# Only a press on or near the orbit picks up the body.
+			if not _in_aim_band():
+				return
 			_dragging = true
 			angle = _pointer_angle()
 			_drag_start = angle
@@ -85,9 +102,10 @@ func _unhandled_input(event: InputEvent) -> void:
 			throw()
 	elif event is InputEventMouseMotion:
 		if _dragging:
-			var sweep := wrapf(_pointer_angle() - _drag_start, -PI, PI)
-			power = clampf(sweep / FULL_SWEEP, -1.0, 1.0)
-		else:
+			if _pointer_distance() >= DRAG_MIN_DISTANCE:
+				var sweep := wrapf(_pointer_angle() - _drag_start, -PI, PI)
+				power = clampf(sweep / FULL_SWEEP, -1.0, 1.0)
+		elif _in_aim_band():
 			angle = _pointer_angle()
 	elif event is InputEventKey and event.is_action_pressed("drop", false):
 		throw()
@@ -163,6 +181,8 @@ func _draw() -> void:
 		var bar := Rect2(held + Vector2(-50, -d.radius - 30), Vector2(100, 10))
 		draw_rect(bar, Color(0.031, 0.047, 0.118, 0.8))
 		draw_rect(Rect2(bar.position, Vector2(100 * absf(power), 10)), RED)
+	# Faint band showing where the pointer aims (desktop hover).
+	draw_arc(Arena.CENTER, Arena.ORBIT_RADIUS, 0.0, TAU, 128, Color(ICE, 0.025), AIM_BAND * 2.0, true)
 	# The held body with a red selection ring.
 	var c := d.color
 	if not _ready_to_throw:

@@ -7,7 +7,7 @@ signal touched_twin(a: Planet, b: Planet)
 
 ## Drag while flying: a curved throw slowly spirals in instead of orbiting
 ## forever. The trajectory preview uses the same value.
-const FLIGHT_DAMP := 0.4
+const FLIGHT_DAMP := 0.7
 ## Drag once it has touched something, so the pile calms down.
 const SETTLED_DAMP := 1.5
 

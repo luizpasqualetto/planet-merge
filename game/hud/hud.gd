@@ -46,5 +46,9 @@ func _draw_preview() -> void:
 	_preview.draw_arc(c, r - 1.0, 0.0, TAU, 48, Color(0.561, 0.827, 1.0, 0.35), 2.0, true)
 	if ladder and _next >= 0:
 		var d := ladder.get_tier(_next)
-		# Scale so the largest droppable body (48 px) fits the preview.
-		_preview.draw_circle(c, d.radius * (r - 8.0) / 48.0, d.color)
+		# Scale so the largest droppable body fits the preview.
+		var biggest := 0.0
+		for t in ladder.tiers:
+			if t.drop_weight > 0.0:
+				biggest = maxf(biggest, t.radius)
+		_preview.draw_circle(c, d.radius * (r - 8.0) / biggest, d.color)

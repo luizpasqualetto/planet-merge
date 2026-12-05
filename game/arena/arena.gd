@@ -4,7 +4,7 @@ extends Node2D
 ## outer orbit the player throws from, and the danger ring between them.
 
 const CENTER := Vector2(360, 690)
-const HOLE_RADIUS := 44.0
+const HOLE_RADIUS := 36.0
 const ORBIT_RADIUS := 325.0
 const DANGER_RADIUS := 263.0
 ## Pull toward the hole, in px/s², the same everywhere (like the old gravity).
