@@ -17,7 +17,7 @@ func _ready() -> void:
 		_pool.append(p)
 
 
-func play(sound: String, pitch := 1.0) -> void:
+func play(sound: String, pitch := 1.0, bus := "SFX") -> void:
 	var stream: AudioStream = streams.get(sound)
 	if stream == null:
 		return
@@ -25,8 +25,13 @@ func play(sound: String, pitch := 1.0) -> void:
 		if not p.playing:
 			p.stream = stream
 			p.pitch_scale = pitch
+			p.bus = bus
 			p.play()
 			return
+
+
+func play_ui(sound: String) -> void:
+	play(sound, 1.0, "UI")
 
 
 ## Each tier sounds one semitone higher than the last.

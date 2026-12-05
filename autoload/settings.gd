@@ -13,6 +13,9 @@ var ui_volume := 0.5
 var language := ""
 var performance_mode := false
 var last_name := ""
+var fullscreen := false
+## Shows the DBG button in game. F3 opens the debug panel either way.
+var debug_tools := false
 
 
 func _ready() -> void:
@@ -25,11 +28,15 @@ func _ready() -> void:
 		language = cfg.get_value("general", "language", "")
 		performance_mode = cfg.get_value("general", "performance_mode", false)
 		last_name = cfg.get_value("general", "last_name", "")
+		fullscreen = cfg.get_value("general", "fullscreen", false)
+		debug_tools = cfg.get_value("general", "debug_tools", false)
 	else:
 		performance_mode = SiteBridge.prefers_reduced_motion()
 	if language == "":
 		language = _detect_language()
 	TranslationServer.set_locale(language)
+	apply_audio()
+	_apply_fullscreen()
 
 
 ## Saved setting first, then the language picked on the portfolio, then the OS.
@@ -55,6 +62,36 @@ func set_performance_mode(on: bool) -> void:
 	save()
 
 
+## Volumes go to the Music, SFX and UI buses (see default_bus_layout.tres).
+func apply_audio() -> void:
+	for pair in [["Music", music_volume], ["SFX", sfx_volume], ["UI", ui_volume]]:
+		var bus := AudioServer.get_bus_index(pair[0])
+		if bus >= 0:
+			AudioServer.set_bus_volume_db(bus, linear_to_db(maxf(pair[1], 0.0001)))
+			AudioServer.set_bus_mute(bus, pair[1] <= 0.0)
+
+
+func set_volume(which: String, v: float) -> void:
+	match which:
+		"music": music_volume = v
+		"sfx": sfx_volume = v
+		"ui": ui_volume = v
+	apply_audio()
+	save()
+
+
+func set_fullscreen(on: bool) -> void:
+	fullscreen = on
+	_apply_fullscreen()
+	save()
+
+
+func _apply_fullscreen() -> void:
+	if SiteBridge.is_web() or DisplayServer.get_name() == "headless":
+		return
+	DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN if fullscreen else DisplayServer.WINDOW_MODE_WINDOWED)
+
+
 func save() -> void:
 	var cfg := ConfigFile.new()
 	cfg.set_value("audio", "music", music_volume)
@@ -63,5 +100,7 @@ func save() -> void:
 	cfg.set_value("general", "language", language)
 	cfg.set_value("general", "performance_mode", performance_mode)
 	cfg.set_value("general", "last_name", last_name)
+	cfg.set_value("general", "fullscreen", fullscreen)
+	cfg.set_value("general", "debug_tools", debug_tools)
 	cfg.save(PATH)
 	changed.emit()

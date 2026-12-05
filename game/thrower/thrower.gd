@@ -11,9 +11,6 @@ extends Node2D
 signal thrown(tier: int, pos: Vector2, velocity: Vector2)
 signal next_changed(tier: int)
 
-## Sideways speed at full power. Kept below the circular-orbit speed
-## (sqrt(gravity * orbit) ≈ 675 px/s) so every throw ends up in the pile.
-const MAX_SIDE_SPEED := 560.0
 ## Small push toward the hole, so even a tap starts falling at once.
 const INWARD_SPEED := 60.0
 ## Dragging this far along the orbit (radians) gives full power.
@@ -41,6 +38,9 @@ var angle := -PI / 2.0
 ## −1 … 1: which way and how hard the throw curves.
 var power := 0.0
 
+## Set by the debug panel: when 0 or more, every throw uses this tier.
+var forced_tier := -1
+
 var _ready_to_throw := true
 var _dragging := false
 var _drag_start := 0.0
@@ -62,13 +62,19 @@ func start(l: PlanetLadder) -> void:
 	next_changed.emit(next)
 
 
+## Debug: hold this tier now, and keep using it while forced is true.
+func force_tier(t: int, forced: bool) -> void:
+	forced_tier = t if forced else -1
+	current = t
+
+
 func held_position() -> Vector2:
 	return Arena.CENTER + Vector2.from_angle(angle) * Arena.ORBIT_RADIUS
 
 
 ## Launch velocity for a given orbit angle and power.
 static func launch_velocity(at_angle: float, p: float) -> Vector2:
-	var side := Vector2.from_angle(at_angle + PI / 2.0) * MAX_SIDE_SPEED * p
+	var side := Vector2.from_angle(at_angle + PI / 2.0) * Tuning.max_side_speed * p
 	var inward := -Vector2.from_angle(at_angle) * INWARD_SPEED
 	return side + inward
 
@@ -125,7 +131,7 @@ func throw() -> void:
 	if not enabled or not _ready_to_throw or ladder == null:
 		return
 	thrown.emit(current, held_position(), launch_velocity(angle, power))
-	current = next
+	current = next if forced_tier < 0 else forced_tier
 	next = ladder.roll(_rng)
 	next_changed.emit(next)
 	power = 0.0
@@ -145,8 +151,8 @@ func _update_preview() -> void:
 	var pile := get_tree().get_nodes_in_group("planets")
 	for i in PREVIEW_STEPS:
 		var to_hole := Arena.CENTER - pos
-		vel += to_hole.normalized() * Arena.GRAVITY * PREVIEW_DT
-		vel *= maxf(0.0, 1.0 - Planet.FLIGHT_DAMP * PREVIEW_DT)
+		vel += to_hole.normalized() * Tuning.gravity * PREVIEW_DT
+		vel *= maxf(0.0, 1.0 - Tuning.flight_damp * PREVIEW_DT)
 		pos += vel * PREVIEW_DT
 		_preview.append(pos)
 		if to_hole.length() <= Arena.HOLE_RADIUS + r:

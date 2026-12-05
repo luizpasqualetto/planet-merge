@@ -20,6 +20,13 @@ the curve, Space or Enter throws, Esc or P pauses.
 
 The run ends when a settled body sticks out past the danger ring for 2 seconds.
 
+**Debug tools.** Press **F3** in a run, or turn on Settings → Debug tools and tap
+**DBG** in the HUD. Pick a tier to hold (every throw uses it), spawn one at the
+centre, clear the pile, and tune gravity, flight/settled drag, hole spin and max
+throw speed live. Values persist in `user://tuning.cfg`; **Copy values** puts
+them on the clipboard so good settings can be made the defaults in
+`autoload/tuning.gd`.
+
 For a browser test, install the export templates (Editor → Manage Export Templates)
 and use **Run in Browser** at the top right.
 
@@ -27,7 +34,7 @@ and use **Run in Browser** at the top right.
 
 | Folder | What's in it |
 | --- | --- |
-| `autoload/` | Settings, Highscores, Audio, Router, SiteBridge |
+| `autoload/` | Settings, Highscores, Audio, Router, SiteBridge, Tuning |
 | `data/` | `planet_ladder.tres` (the 11 tiers: radius, points, drop chance, colour) and `ui_theme.tres` |
 | `game/` | The play screen and one folder per scene (arena, thrower, planet, danger ring, HUD, pause, game over, effects) |
 | `i18n/` | `translations.csv` with every visible word in EN-US and PT-BR |

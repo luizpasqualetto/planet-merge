@@ -12,7 +12,7 @@ config_version=5
 
 config/name="Planet Merge"
 config/description="Drop celestial bodies, merge twins and grow them from an asteroid to a Sun."
-run/main_scene="res://game/game.tscn"
+run/main_scene="res://menus/main_menu/main_menu.tscn"
 config/features=PackedStringArray("4.7", "GL Compatibility")
 boot_splash/bg_color=Color(0.0156863, 0.0196078, 0.0470588, 1)
 boot_splash/image="res://icon.png"
@@ -25,6 +25,7 @@ Highscores="*res://autoload/highscores.gd"
 Audio="*res://autoload/audio.gd"
 Router="*res://autoload/router.gd"
 SiteBridge="*res://autoload/site_bridge.gd"
+Tuning="*res://autoload/tuning.gd"
 
 [display]
 

@@ -7,6 +7,9 @@ const MAX := 10
 const NAME_MAX := 12
 
 var entries: Array = []
+## Rank of the entry added most recently, so the Highscores screen can
+## highlight it once. -1 when there is none.
+var last_rank := -1
 
 
 func _ready() -> void:
@@ -43,7 +46,8 @@ func add(player: String, score: int, tier: int) -> int:
 	indexed.sort_custom(func(a, b): return a[0].score > b[0].score or (a[0].score == b[0].score and a[1] < b[1]))
 	entries = indexed.map(func(p): return p[0]).slice(0, MAX)
 	_save()
-	return entries.find(e)
+	last_rank = entries.find(e)
+	return last_rank
 
 
 func best() -> int:

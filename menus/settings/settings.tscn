@@ -1,0 +1,140 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://menus/settings/settings.gd" id="1"]
+[ext_resource type="PackedScene" path="res://game/background/starfield.tscn" id="2"]
+
+[node name="Settings" type="Control"]
+process_mode = 3
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+script = ExtResource("1")
+
+[node name="Backdrop" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0.0156863, 0.0196078, 0.0470588, 1)
+
+[node name="Starfield" parent="." instance=ExtResource("2")]
+
+[node name="Panel" type="PanelContainer" parent="."]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -310.0
+offset_top = -500.0
+offset_right = 310.0
+offset_bottom = 500.0
+
+[node name="VBox" type="VBoxContainer" parent="Panel"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="Title" type="Label" parent="Panel/VBox"]
+layout_mode = 2
+theme_type_variation = &"TitleLabel"
+text = "MENU_SETTINGS"
+horizontal_alignment = 1
+
+[node name="MusicLabel" type="Label" parent="Panel/VBox"]
+layout_mode = 2
+theme_type_variation = &"DimLabel"
+text = "SETTINGS_MUSIC"
+
+[node name="Music" type="HSlider" parent="Panel/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+step = 5.0
+
+[node name="SfxLabel" type="Label" parent="Panel/VBox"]
+layout_mode = 2
+theme_type_variation = &"DimLabel"
+text = "SETTINGS_SFX"
+
+[node name="Sfx" type="HSlider" parent="Panel/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+step = 5.0
+
+[node name="UiLabel" type="Label" parent="Panel/VBox"]
+layout_mode = 2
+theme_type_variation = &"DimLabel"
+text = "SETTINGS_UI"
+
+[node name="Ui" type="HSlider" parent="Panel/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+step = 5.0
+
+[node name="LangRow" type="HBoxContainer" parent="Panel/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="LangLabel" type="Label" parent="Panel/VBox/LangRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "SETTINGS_LANGUAGE"
+
+[node name="LangEN" type="Button" parent="Panel/VBox/LangRow"]
+unique_name_in_owner = true
+layout_mode = 2
+toggle_mode = true
+text = "EN"
+
+[node name="LangPT" type="Button" parent="Panel/VBox/LangRow"]
+unique_name_in_owner = true
+layout_mode = 2
+toggle_mode = true
+text = "PT"
+
+[node name="Performance" type="CheckButton" parent="Panel/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "SETTINGS_PERFORMANCE"
+
+[node name="Fullscreen" type="CheckButton" parent="Panel/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "SETTINGS_FULLSCREEN"
+
+[node name="Debug" type="CheckButton" parent="Panel/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "SETTINGS_DEBUG"
+
+[node name="Clear" type="Button" parent="Panel/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "SETTINGS_CLEAR"
+
+[node name="Confirm" type="HBoxContainer" parent="Panel/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Question" type="Label" parent="Panel/VBox/Confirm"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "SETTINGS_CLEAR_CONFIRM"
+autowrap_mode = 2
+
+[node name="ConfirmYes" type="Button" parent="Panel/VBox/Confirm"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "YES"
+
+[node name="ConfirmNo" type="Button" parent="Panel/VBox/Confirm"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "NO"
+
+[node name="Back" type="Button" parent="Panel/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "MENU_BACK"
