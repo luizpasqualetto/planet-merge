@@ -5,10 +5,19 @@ extends RigidBody2D
 
 signal touched_twin(a: Planet, b: Planet)
 
+## Drag while flying: a curved throw slowly spirals in instead of orbiting
+## forever. The trajectory preview uses the same value.
+const FLIGHT_DAMP := 0.4
+## Drag once it has touched something, so the pile calms down.
+const SETTLED_DAMP := 1.5
+
 var tier := 0
 var data: PlanetTier
 var merging := false
 var dropped_at := 0.0
+## False while flying from the orbit; true from the first time it touches
+## anything. Settled bodies get some damping so the pile calms down.
+var settled := false
 
 @onready var _surface: Sprite2D = $Surface
 @onready var _shade: Sprite2D = $Shade
@@ -31,9 +40,11 @@ func setup(t: int, d: PlanetTier) -> void:
 
 
 func _ready() -> void:
+	if not settled:
+		linear_damp = FLIGHT_DAMP
 	contact_monitor = true
 	max_contacts_reported = 6
-	body_entered.connect(_check_twin)
+	body_entered.connect(_on_body_entered)
 	dropped_at = Time.get_ticks_msec() / 1000.0
 
 
@@ -42,6 +53,13 @@ func _process(_delta: float) -> void:
 	_shade.global_rotation = 0.0
 	if Settings.performance_mode:
 		_surface.global_rotation = 0.0
+
+
+func _on_body_entered(other: Node) -> void:
+	if not settled:
+		settled = true
+		linear_damp = SETTLED_DAMP
+	_check_twin(other)
 
 
 func _check_twin(other: Node) -> void:
