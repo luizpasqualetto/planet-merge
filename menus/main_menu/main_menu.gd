@@ -1,6 +1,7 @@
 extends Control
-## The hub: Play, Settings, Highscores and Exit (Back to site on the web),
-## plus the language switch and the best score.
+## The hub: the Normal / Hard switch, Play, Settings, Highscores and Exit
+## (Back to site on the web), plus the language switch and the best score of
+## the chosen mode.
 
 const GAME := "res://game/game.tscn"
 const SETTINGS := "res://menus/settings/settings.tscn"
@@ -19,6 +20,8 @@ func _ready() -> void:
 	%Highscores.pressed.connect(func(): Router.go(HIGHSCORES))
 	%Exit.pressed.connect(SiteBridge.exit_game)
 	%Exit.text = "MENU_BACK_TO_SITE" if SiteBridge.is_web() else "MENU_EXIT"
+	%ModeNormal.pressed.connect(func(): _set_mode("normal"))
+	%ModeHard.pressed.connect(func(): _set_mode("hard"))
 	%LangEN.pressed.connect(func(): _set_language("en_US"))
 	%LangPT.pressed.connect(func(): _set_language("pt_BR"))
 	_refresh()
@@ -36,9 +39,18 @@ func _set_language(locale: String) -> void:
 	_refresh()
 
 
+func _set_mode(m: String) -> void:
+	Settings.set_game_mode(m)
+	_refresh()
+
+
 func _refresh() -> void:
+	var hard := Settings.game_mode == "hard"
+	%ModeNormal.button_pressed = not hard
+	%ModeHard.button_pressed = hard
+	%ModeDesc.text = "MODE_HARD_DESC" if hard else "MODE_NORMAL_DESC"
 	var best := Highscores.best()
 	%Best.visible = best > 0
-	%Best.text = "%s %d" % [tr("HUD_BEST"), best]
+	%Best.text = "%s %d" % [tr("HUD_BEST_HARD" if hard else "HUD_BEST"), best]
 	%LangEN.button_pressed = Settings.language == "en_US"
 	%LangPT.button_pressed = Settings.language == "pt_BR"

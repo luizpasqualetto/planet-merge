@@ -18,6 +18,8 @@ func _ready() -> void:
 	await _test_tuning_applies_live()
 	await _test_debug_panel()
 	_test_highscores()
+	await _test_normal_mode_input()
+	await _test_hard_mode_input()
 	await _test_menus_load()
 	await _test_art_style_switch()
 	await _test_sounds()
@@ -236,17 +238,101 @@ func _test_debug_panel() -> void:
 	await _free(g)
 
 
+## Feeds a press, optional drag points, and a release to the thrower.
+func _gesture(th, points: Array) -> void:
+	var press := InputEventMouseButton.new()
+	press.button_index = MOUSE_BUTTON_LEFT
+	press.pressed = true
+	press.position = points[0]
+	th._unhandled_input(press)
+	for p in points.slice(1):
+		var m := InputEventMouseMotion.new()
+		m.position = p
+		th._unhandled_input(m)
+	var release := InputEventMouseButton.new()
+	release.button_index = MOUSE_BUTTON_LEFT
+	release.pressed = false
+	release.position = points[-1]
+	th._unhandled_input(release)
+	await get_tree().process_frame
+
+
+func _on_orbit(a: float) -> Vector2:
+	return C + Vector2.from_angle(a) * Arena.ORBIT_RADIUS
+
+
+func _test_normal_mode_input() -> void:
+	var g := await _new_game()
+	var th = g.get_node("Thrower")
+	th.enabled = true
+	_check(not th.hard, "Normal mode lets the throw spot move")
+	var hints := [0]
+	th.too_weak.connect(func(): hints[0] += 1)
+	await _gesture(th, [_on_orbit(0.3)])
+	_check(_planets(g).is_empty(), "Normal: a tap on the orbit moves the body without throwing it")
+	_check(is_equal_approx(th.angle, 0.3), "Normal: the tap moved the throw spot there")
+	_check(hints[0] == 1, "Normal: a tap that throws nothing shows the drag hint")
+	await _gesture(th, [_on_orbit(1.0), _on_orbit(1.05)])
+	_check(_planets(g).is_empty(), "Normal: a drag shorter than the minimum throws nothing")
+	th.power = 0.0
+	var key := InputEventKey.new()
+	key.keycode = KEY_SPACE
+	key.physical_keycode = KEY_SPACE
+	key.pressed = true
+	th._unhandled_input(key)
+	await get_tree().process_frame
+	_check(_planets(g).is_empty(), "Normal: Space with no curve doesn't drop straight in")
+	await _gesture(th, [_on_orbit(1.0), _on_orbit(1.3), _on_orbit(1.5)])
+	_check(_planets(g).size() == 1, "Normal: a long enough drag along the orbit throws")
+	await _free(g)
+
+
+func _test_hard_mode_input() -> void:
+	var saved := Settings.game_mode
+	Settings.game_mode = "hard"
+	var g := await _new_game()
+	Settings.game_mode = saved
+	var th = g.get_node("Thrower")
+	th.enabled = true
+	_check(th.hard and is_equal_approx(th.angle, PI / 2.0), "Hard mode holds the body at the bottom of the orbit")
+	_check(is_equal_approx(th.held_position().y, C.y + Arena.ORBIT_RADIUS), "the bottom of the orbit is the bottom of the screen side")
+	var hover := InputEventMouseMotion.new()
+	hover.position = _on_orbit(-PI / 2.0)
+	th._unhandled_input(hover)
+	await _gesture(th, [_on_orbit(0.0)])
+	_check(is_equal_approx(th.angle, PI / 2.0) and _planets(g).is_empty(), "Hard: hovering or tapping elsewhere neither moves nor throws")
+	await _gesture(th, [_on_orbit(0.0), _on_orbit(0.4), _on_orbit(0.7)])
+	var ps := _planets(g)
+	_check(ps.size() == 1, "Hard: a drag along the orbit throws")
+	if ps.size() == 1:
+		_check(ps[0].global_position.distance_to(_on_orbit(PI / 2.0)) < 30.0, "Hard: the throw leaves from the bottom")
+	_check(g._game_over != null and g.mode == "hard", "the run knows it is Hard")
+	await _free(g)
+
+
 func _test_highscores() -> void:
-	var saved: Array = Highscores.entries.duplicate(true)
-	Highscores.entries = []
+	var saved: Dictionary = Highscores.lists.duplicate(true)
+	var saved_mode := Settings.game_mode
+	Settings.game_mode = "normal"
+	Highscores.lists = {"normal": [], "hard": []}
 	_check(Highscores.clean_name("  Ana<script>  ") == "Anascript", "names keep only letters, digits, spaces, - and _")
 	_check(Highscores.clean_name("ABCDEFGHIJKLMNOP").length() == 12, "names are cut to 12 characters")
 	for i in 12:
 		Highscores.add("P%d" % i, (i + 1) * 10, 0)
-	_check(Highscores.entries.size() == 10 and Highscores.best() == 120, "the table keeps the top 10, best first")
+	_check(Highscores.entries().size() == 10 and Highscores.best() == 120, "the table keeps the top 10, best first")
 	_check(not Highscores.qualifies(20) and Highscores.qualifies(40), "only a score above #10 qualifies")
 	_check(Highscores.add("Tie", 120, 0) == 1, "a tie goes after the older entry")
-	Highscores.entries = saved
+	_check(Highscores.best("hard") == 0 and Highscores.qualifies(5, "hard"), "Hard has its own empty table")
+	Highscores.add("H", 50, 0, "hard")
+	_check(Highscores.best("hard") == 50 and Highscores.best("normal") == 120 and Highscores.last_mode == "hard", "a Hard score goes only to the Hard table")
+	Settings.game_mode = "hard"
+	_check(Highscores.best() == 50, "with no mode given, the menu's mode is used")
+	Highscores._save()
+	Highscores.lists = {"normal": [], "hard": []}
+	Highscores._ready()
+	_check(Highscores.best("normal") == 120 and Highscores.best("hard") == 50, "both tables survive a reload")
+	Settings.game_mode = saved_mode
+	Highscores.lists = saved
 	Highscores._save()
 
 

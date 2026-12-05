@@ -7,6 +7,11 @@ signal debug_pressed
 var ladder: PlanetLadder
 var _next := -1
 var _next_view := BodyView.new()
+var _best_key := "HUD_BEST"
+var _best_value := 0
+var _hints_left := 3
+## Room for the best score between the score and the next-body preview.
+const BEST_WIDTH := 200.0
 
 @onready var _score: Label = %Score
 @onready var _best: Label = %Best
@@ -23,6 +28,7 @@ func _ready() -> void:
 	_preview.add_child(_next_view)
 	Art.changed.connect(_preview.queue_redraw)
 	_combo.modulate.a = 0.0
+	%Hint.modulate.a = 0.0
 
 
 func set_score(v: int) -> void:
@@ -30,7 +36,23 @@ func set_score(v: int) -> void:
 
 
 func set_best(v: int) -> void:
-	_best.text = "%s\n%d" % [tr("HUD_BEST"), v]
+	_best_value = v
+	_best.text = "%s\n%d" % [tr(_best_key), v]
+	# Longer labels ("Recorde difícil" in Pixel) shrink to stay in their box.
+	_best.remove_theme_font_size_override("font_size")
+	var font := _best.get_theme_font("font")
+	var size := _best.get_theme_font_size("font_size")
+	var wide := font.get_string_size(tr(_best_key), HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
+	if wide > BEST_WIDTH:
+		_best.add_theme_font_size_override("font_size", floori(size * BEST_WIDTH / wide))
+	# A Label grows to fit its text and never shrinks back on its own.
+	_best.size.x = BEST_WIDTH
+
+
+## Hard runs say so above the best score, which is Hard's own.
+func set_mode(mode: String) -> void:
+	_best_key = "HUD_BEST_HARD" if mode == "hard" else "HUD_BEST"
+	set_best(_best_value)
 
 
 func set_next(tier_index: int) -> void:
@@ -73,3 +95,16 @@ func _draw_preview() -> void:
 				biggest = maxf(biggest, t.radius)
 		_next_view.setup(d, d.radius * (r - 10.0) / biggest)
 		_next_view.at = c
+
+
+## Shown when a tap or short drag didn't throw, so new players learn to drag.
+## Only the first few times a run, so moving the body on purpose isn't nagged.
+func show_hint() -> void:
+	_hints_left -= 1
+	if _hints_left < 0:
+		return
+	var hint: Label = %Hint
+	var t := hint.create_tween()
+	t.tween_property(hint, "modulate:a", 1.0, 0.15)
+	t.tween_interval(1.6)
+	t.tween_property(hint, "modulate:a", 0.0, 0.5)

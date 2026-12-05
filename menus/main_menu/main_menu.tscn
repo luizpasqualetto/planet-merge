@@ -69,6 +69,32 @@ unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 280)
 layout_mode = 2
 
+[node name="Modes" type="HBoxContainer" parent="Center"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="ModeNormal" type="Button" parent="Center/Modes"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+toggle_mode = true
+text = "MODE_NORMAL"
+
+[node name="ModeHard" type="Button" parent="Center/Modes"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+toggle_mode = true
+text = "MODE_HARD"
+
+[node name="ModeDesc" type="Label" parent="Center"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"DimLabel"
+text = "MODE_NORMAL_DESC"
+horizontal_alignment = 1
+autowrap_mode = 2
+
 [node name="Play" type="Button" parent="Center"]
 unique_name_in_owner = true
 layout_mode = 2

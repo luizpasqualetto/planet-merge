@@ -32,7 +32,7 @@ func _ready() -> void:
 	%Clear.pressed.connect(_ask_clear)
 	%ConfirmYes.pressed.connect(_clear)
 	%ConfirmNo.pressed.connect(func(): %Confirm.visible = false)
-	%Clear.disabled = Highscores.entries.is_empty()
+	%Clear.disabled = Highscores.is_empty()
 	%Confirm.visible = false
 	%Back.pressed.connect(_back)
 	_refresh_language()

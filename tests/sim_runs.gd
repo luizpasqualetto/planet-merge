@@ -3,7 +3,9 @@ extends Node
 ## get and how often the black hole happens. Used to tune the ladder and physics.
 ##   godot --headless --fixed-fps 60 --path . res://tests/sim_runs.tscn -- runs=12 [bots=aim] [radii=12,16,...] [weights=30,25,...]
 ## "aim" throws at a body of the same tier when there is one (like a player who
-## looks for merges); "random" throws anywhere. Both wait 1.2-2.4 s between
+## looks for merges); "random" throws anywhere. "hard" plays Hard mode: it tries
+## every curve from the bottom and takes the one whose preview lands nearest a
+## twin. Every bot uses at least Tuning.min_throw_power, like a real player. Both wait 1.2-2.4 s between
 ## throws, about a person's pace.
 
 const MAX_TIME := 1500.0
@@ -47,6 +49,7 @@ func _run(bot: String, i: int) -> void:
 	for k in _weights.size():
 		g.ladder.get_tier(k).drop_weight = _weights[k]
 	var th = g.get_node("Thrower")
+	th.hard = bot == "hard"
 	th._rng.seed = _seed + 77 + i * 13 + (0 if bot == "aim" else 999)
 	th.start(th.ladder)
 	th.enabled = false
@@ -70,7 +73,40 @@ func _run(bot: String, i: int) -> void:
 	await get_tree().process_frame
 
 
+## A random curve at least as strong as a throw needs, up to `most`.
+func _curve(most: float) -> float:
+	var m := Tuning.min_throw_power
+	return randf_range(m, maxf(m, most)) * (1.0 if randf() < 0.5 else -1.0)
+
+
 func _aim(bot: String, g: Node, th) -> void:
+	if bot == "hard":
+		var twins := []
+		for p in g.get_node("Planets").get_children():
+			if p.tier == th.current and p.settled and not p.merging:
+				twins.append(p.global_position)
+		if twins.is_empty():
+			th.power = _curve(1.0)
+			return
+		var best := INF
+		var pick := 0.0
+		for k in range(-20, 21):
+			var pw := k / 20.0
+			if absf(pw) < Tuning.min_throw_power:
+				continue
+			th.power = pw
+			th._update_preview()
+			if th._preview.is_empty():
+				continue
+			var end: Vector2 = th._preview[th._preview.size() - 1]
+			for t in twins:
+				var d := end.distance_to(t)
+				if d < best:
+					best = d
+					pick = pw
+		# A person is a little less exact than the preview.
+		th.power = clampf(pick + randf_range(-0.04, 0.04), -1.0, 1.0)
+		return
 	if bot == "aim":
 		var same := []
 		for p in g.get_node("Planets").get_children():
@@ -79,10 +115,10 @@ func _aim(bot: String, g: Node, th) -> void:
 		if not same.is_empty():
 			var p: Node2D = same[randi() % same.size()]
 			th.angle = (p.global_position - C).angle()
-			th.power = randf_range(-0.12, 0.12)
+			th.power = _curve(Tuning.min_throw_power + 0.1)
 			return
 		th.angle = randf() * TAU
-		th.power = randf_range(-0.3, 0.3)
+		th.power = _curve(0.3)
 	else:
 		th.angle = randf() * TAU
-		th.power = randf_range(-0.6, 0.6)
+		th.power = _curve(0.6)

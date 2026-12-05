@@ -12,11 +12,20 @@ where it will live at `/games/planet-merge/`.
 2. Open this folder in Godot. The first import takes a moment.
 3. Press **F5**.
 
+**Modes.** Pick Normal or Hard on the main menu; each keeps its own top 10.
+
 **Controls.** Point (or press) where on the orbit to throw from, then drag along
 the orbit: the farther you drag, the wider the body curves around the hole. The
-dotted arc and ghost show where it will land. Release to throw; a tap drops it
-straight in. Keys: A/D or Left/Right move around the orbit, W/S or Up/Down set
-the curve, Space or Enter throws, Esc or P pauses.
+dotted arc and ghost show where it will land. Release to throw. A tap or a drag
+shorter than the tick on the power bar (`min_throw_power`) only moves the body:
+nothing drops straight in. In **Hard** the body stays at the bottom of the orbit;
+press anywhere near the orbit and drag along it to curve the throw. Keys: A/D or
+Left/Right move around the orbit (Normal), W/S or Up/Down set the curve, Space
+or Enter throws once the curve is strong enough, Esc or P pauses.
+
+On phones and tablets the highscore name box is a real HTML input laid over the
+game (`ui/html_text_input.gd`), because iPhones only open the keyboard for a
+field focused inside the player's own tap.
 
 The run ends when a settled body sticks out past the danger ring for 2 seconds.
 
@@ -50,8 +59,9 @@ and only the stars are drawn live.
 
 **Debug tools.** Press **F3** in a run, or turn on Settings → Debug tools and tap
 **DBG** in the HUD. Pick a tier to hold (every throw uses it), spawn one at the
-centre, clear the pile, and tune gravity, flight/settled drag, hole spin and max
-throw speed live. Values persist in `user://tuning.cfg`; **Copy values** puts
+centre, clear the pile, end the run (to try the game over screen), and tune
+gravity, flight/settled drag, hole spin, max throw speed and the minimum throw
+live. Values persist in `user://tuning.cfg`; **Copy values** puts
 them on the clipboard so good settings can be made the defaults in
 `autoload/tuning.gd`.
 
