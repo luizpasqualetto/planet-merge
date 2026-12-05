@@ -111,6 +111,16 @@ func _test_two_suns() -> void:
 	_check(_planets(g).size() == 0, "two Suns leave no body behind")
 	_check(g.score >= 500, "black hole scores 500 (got %d)" % g.score)
 	await _free(g)
+	# Two Red dwarfs make a Sun, which collapses into a black hole by itself.
+	g = await _new_game()
+	var a: Planet = g._spawn_planet(9, C + Vector2(-100, -160), Vector2.ZERO, true)
+	var b: Planet = g._spawn_planet(9, C + Vector2(100, -160), Vector2.ZERO, true)
+	g._on_touched_twin(a, b)
+	await _frames(20)
+	_check(_planets(g).any(func(p): return p.tier == 10), "two Red dwarfs make a Sun")
+	await get_tree().create_timer(g.SUN_COLLAPSE + 0.3).timeout
+	_check(not _planets(g).any(func(p): return p.tier == 10) and g.score >= 500, "the Sun collapses into a black hole worth 500")
+	await _free(g)
 
 
 ## Throws a body and checks it first touches the pile where the preview said.
