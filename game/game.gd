@@ -2,6 +2,8 @@ extends Node2D
 ## The play screen. Owns the score, the merge rules and the end of a run.
 
 const BLACK_HOLE_POINTS := 500
+## A new Sun shines this long, shrinking, then collapses into a black hole.
+const SUN_COLLAPSE := 1.6
 const COMBO_WINDOW := 1.0
 const COMBO_STEP := 0.1
 const TOUCH_GAP := 1.5
@@ -124,7 +126,7 @@ func _on_touched_twin(a: Planet, b: Planet) -> void:
 	a.queue_free()
 	b.queue_free()
 	if next >= ladder.size():
-		# Two Suns collapse into a black hole.
+		# Two Suns at once (rare, since a Sun collapses on its own).
 		add_score(BLACK_HOLE_POINTS, pos, Color("#ffcf8a"))
 		_spawn_black_hole.call_deferred(pos)
 		Audio.play("hole")
@@ -138,7 +140,10 @@ func _on_touched_twin(a: Planet, b: Planet) -> void:
 		_fx.add_child(burst)
 		burst.burst(pos, d.color, d.radius)
 	# Physics callbacks can't add bodies directly, so wait for the next idle frame.
-	_spawn_planet.call_deferred(next, pos, vel, true)
+	if next == ladder.size() - 1:
+		_make_sun.call_deferred(pos, vel)
+	else:
+		_spawn_planet.call_deferred(next, pos, vel, true)
 	Audio.play_merge(next)
 	if d.is_star:
 		Audio.play("star")
@@ -177,6 +182,29 @@ func _spawn_planet(t: int, pos: Vector2, vel := Vector2.ZERO, settled := false) 
 	_planets.add_child(p)
 	biggest = maxi(biggest, t)
 	return p
+
+
+## The finale: the Sun burns for a moment, shrinks, then collapses into a black
+## hole that swallows the pile around it.
+func _make_sun(pos: Vector2, vel: Vector2) -> void:
+	var sun := _spawn_planet(ladder.size() - 1, pos, vel, true)
+	var view: Node2D = sun.get_node("View")
+	var t := create_tween()
+	t.tween_interval(SUN_COLLAPSE * 0.5)
+	t.tween_property(view, "scale", Vector2.ONE * 0.55, SUN_COLLAPSE * 0.5).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	t.tween_callback(_collapse_sun.bind(sun))
+
+
+func _collapse_sun(sun: Planet) -> void:
+	if over or not is_instance_valid(sun) or sun.merging:
+		return
+	sun.merging = true
+	var pos := sun.global_position
+	sun.queue_free()
+	add_score(BLACK_HOLE_POINTS, pos, Color("#ffcf8a"))
+	_spawn_black_hole(pos)
+	Audio.play("hole")
+	shake(1.0)
 
 
 func _spawn_black_hole(pos: Vector2) -> void:

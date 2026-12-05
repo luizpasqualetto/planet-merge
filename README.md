@@ -3,7 +3,7 @@
 Throw celestial bodies from an outer orbit into a black hole at the centre.
 Everything falls toward the hole, which slowly turns and drags the pile around
 with it. Two of the same kind merge into the next one up, from an Asteroid to a
-Sun, and two Suns collapse into a second black hole. Built in Godot 4 with GDScript for [pasqualetto.tech](https://pasqualetto.tech),
+Sun, and a new Sun collapses into a second black hole. Built in Godot 4 with GDScript for [pasqualetto.tech](https://pasqualetto.tech),
 where it will live at `/games/planet-merge/`.
 
 ## Open it
@@ -80,7 +80,7 @@ godot --headless --path . res://tests/test_game.tscn
 ```
 
 It checks that twins merge exactly once, that a crowded pile never loses or
-duplicates a body, that two Suns make a black hole, that the trajectory preview
+duplicates a body, that a Sun (or two) makes a black hole, that the trajectory preview
 lands where the real throw does, that even a full-power throw falls in, and that
 the danger ring ends the run only after its countdown.
 

@@ -1,5 +1,5 @@
 extends Node2D
-## The two-Suns finale: a black hole opens where they met, pulls nearby bodies
+## The finale: a black hole opens where a Sun collapsed, pulls nearby bodies
 ## in, swallows anything that falls into its core, then closes.
 
 const MAX_RADIUS := 150.0
