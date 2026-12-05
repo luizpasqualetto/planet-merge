@@ -23,6 +23,7 @@ func _ready() -> void:
 	await _test_sounds()
 	await _test_portuguese()
 	_test_site_language()
+	_check(SiteBridge.site_url("pasqualetto.tech") == "/" and SiteBridge.site_url("luizpasqualetto.github.io") == "https://pasqualetto.tech/", "Back to site reaches the portfolio from any host")
 	await _test_performance_mode()
 	await _test_polish()
 	print("RESULT: ", "FAIL (%d)" % failures if failures else "ALL PASSED")
