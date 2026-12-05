@@ -1,0 +1,23 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://game/arena/arena.gd" id="1"]
+
+[sub_resource type="CircleShape2D" id="hole"]
+radius = 44.0
+
+[sub_resource type="CircleShape2D" id="field"]
+radius = 2000.0
+
+[node name="Arena" type="Node2D"]
+script = ExtResource("1")
+
+[node name="Hole" type="StaticBody2D" parent="."]
+
+[node name="Shape" type="CollisionShape2D" parent="Hole"]
+shape = SubResource("hole")
+
+[node name="Gravity" type="Area2D" parent="."]
+monitorable = false
+
+[node name="Shape" type="CollisionShape2D" parent="Gravity"]
+shape = SubResource("field")

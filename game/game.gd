@@ -4,7 +4,6 @@ extends Node2D
 const BLACK_HOLE_POINTS := 500
 const COMBO_WINDOW := 1.0
 const COMBO_STEP := 0.1
-const DROP_SPEED := 80.0
 const TOUCH_GAP := 1.5
 
 const PLANET := preload("res://game/planet/planet.tscn")
@@ -22,9 +21,9 @@ var _last_merge := -10.0
 
 @onready var _planets: Node2D = $Planets
 @onready var _fx: Node2D = $FX
-@onready var _dropper := $Dropper
+@onready var _thrower := $Thrower
 @onready var _hud := $HUD
-@onready var _danger := $DangerLine
+@onready var _danger := $DangerRing
 @onready var _pause := $PauseMenu
 @onready var _game_over := $GameOver
 
@@ -34,12 +33,12 @@ func _ready() -> void:
 	_hud.set_score(0)
 	_hud.set_best(Highscores.best())
 	_hud.pause_pressed.connect(_pause.open)
-	_dropper.dropped.connect(_on_dropped)
-	_dropper.next_changed.connect(_hud.set_next)
+	_thrower.thrown.connect(_on_thrown)
+	_thrower.next_changed.connect(_hud.set_next)
 	_danger.triggered.connect(_end_run)
 	_pause.restart_requested.connect(Router.reload)
 	_game_over.play_again.connect(Router.reload)
-	_dropper.start(ladder)
+	_thrower.start(ladder)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -73,8 +72,8 @@ func _physics_process(_delta: float) -> void:
 				break
 
 
-func _on_dropped(t: int, pos: Vector2) -> void:
-	_spawn_planet(t, pos, Vector2(0, DROP_SPEED))
+func _on_thrown(t: int, pos: Vector2, vel: Vector2) -> void:
+	_spawn_planet(t, pos, vel)
 	Audio.play("drop")
 
 
@@ -102,7 +101,7 @@ func _on_touched_twin(a: Planet, b: Planet) -> void:
 		_fx.add_child(burst)
 		burst.burst(pos, d.color, d.radius)
 	# Physics callbacks can't add bodies directly, so wait for the next idle frame.
-	_spawn_planet.call_deferred(next, pos, vel)
+	_spawn_planet.call_deferred(next, pos, vel, true)
 	Audio.play_merge(next)
 
 
@@ -122,9 +121,12 @@ func add_score(points: int, pos: Vector2, tint: Color) -> void:
 	popup.pop(pos, gained, tint)
 
 
-func _spawn_planet(t: int, pos: Vector2, vel := Vector2.ZERO) -> Planet:
+func _spawn_planet(t: int, pos: Vector2, vel := Vector2.ZERO, settled := false) -> Planet:
 	var p: Planet = PLANET.instantiate()
 	p.setup(t, ladder.get_tier(t))
+	if settled:
+		p.settled = true
+		p.linear_damp = Planet.SETTLED_DAMP
 	p.position = pos
 	p.linear_velocity = vel
 	p.touched_twin.connect(_on_touched_twin)
@@ -144,8 +146,8 @@ func _end_run() -> void:
 	if over:
 		return
 	over = true
-	_dropper.enabled = false
-	_dropper.queue_redraw()
+	_thrower.enabled = false
+	_thrower.queue_redraw()
 	for p in _planets.get_children():
 		(p as Planet).set_deferred("freeze", true)
 	Audio.play("game_over")
