@@ -58,11 +58,22 @@ func _init() -> void:
 	th.set_color("caret_color", "LineEdit", ICE)
 
 	th.set_color("font_color", "Label", INK)
+	for c in ["font_color", "font_hover_color", "font_focus_color", "font_pressed_color", "font_hover_pressed_color"]:
+		th.set_color(c, "CheckButton", INK)
+	th.set_stylebox("focus", "CheckButton", _box(Color(RED, 0.08), Color(RED, 0.7), 10, 6))
+	th.set_stylebox("slider", "HSlider", _box(Color(ICE, 0.15), Color(ICE, 0.3), 6, 3))
+	th.set_stylebox("grabber_area", "HSlider", _box(Color(ICE, 0.6), Color(ICE, 0.8), 6, 3))
+	th.set_stylebox("grabber_area_highlight", "HSlider", _box(ICE, ICE, 6, 3))
+	th.set_stylebox("focus", "HSlider", _box(Color(0, 0, 0, 0), Color(RED, 0.7), 8, 4))
 	_variation(th, "ScoreLabel", GOLD, 40)
 	_variation(th, "BestLabel", GOLD, 28)
 	_variation(th, "DimLabel", DIM, 22)
 	_variation(th, "TitleLabel", INK, 44)
 	_variation(th, "PopupLabel", INK, 30)
+	_variation(th, "HeroLabel", INK, 72)
+	th.set_constant("outline_size", "HeroLabel", 0)
+	th.set_color("font_shadow_color", "HeroLabel", Color(RED, 0.6))
+	th.set_constant("shadow_outline_size", "HeroLabel", 12)
 	th.set_constant("outline_size", "PopupLabel", 6)
 	th.set_color("font_outline_color", "PopupLabel", BG)
 

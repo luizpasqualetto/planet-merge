@@ -7,10 +7,6 @@ const CENTER := Vector2(360, 690)
 const HOLE_RADIUS := 36.0
 const ORBIT_RADIUS := 325.0
 const DANGER_RADIUS := 263.0
-## Pull toward the hole, in px/s², the same everywhere (like the old gravity).
-const GRAVITY := 1400.0
-## The pile slowly turns with the hole (radians per second).
-const SPIN := 0.25
 
 const ICE := Color(0.561, 0.827, 1.0)
 
@@ -24,14 +20,20 @@ func _ready() -> void:
 	position = Vector2.ZERO
 	_hole.position = CENTER
 	(_hole.get_node("Shape").shape as CircleShape2D).radius = HOLE_RADIUS
-	# The turning hole drags whatever rests on it, so the pile rotates.
-	_hole.constant_angular_velocity = SPIN
+	_apply_tuning()
+	Tuning.changed.connect(_apply_tuning)
 	_gravity.position = CENTER
 	_gravity.gravity_space_override = Area2D.SPACE_OVERRIDE_REPLACE
 	_gravity.gravity_point = true
 	_gravity.gravity_point_center = Vector2.ZERO
 	_gravity.gravity_point_unit_distance = 0.0
-	_gravity.gravity = GRAVITY
+
+
+## Gravity and hole spin come from Tuning, so the debug panel can change them.
+func _apply_tuning() -> void:
+	_gravity.gravity = Tuning.gravity
+	# The turning hole drags whatever rests on it, so the pile rotates.
+	_hole.constant_angular_velocity = Tuning.hole_spin
 
 
 func _process(delta: float) -> void:

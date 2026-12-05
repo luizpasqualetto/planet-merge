@@ -2,6 +2,7 @@ extends CanvasLayer
 ## Score, best, combo and the next-body preview.
 
 signal pause_pressed
+signal debug_pressed
 
 var ladder: PlanetLadder
 var _next := -1
@@ -14,6 +15,8 @@ var _next := -1
 
 func _ready() -> void:
 	%PauseButton.pressed.connect(pause_pressed.emit)
+	%DebugButton.pressed.connect(debug_pressed.emit)
+	%DebugButton.visible = Settings.debug_tools
 	_preview.draw.connect(_draw_preview)
 	_combo.modulate.a = 0.0
 

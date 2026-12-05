@@ -14,6 +14,7 @@ func _ready() -> void:
 	%Save.pressed.connect(_save)
 	%Name.text_submitted.connect(func(_t): _save())
 	%PlayAgain.pressed.connect(func(): play_again.emit())
+	%MainMenu.pressed.connect(func(): Router.go("res://menus/main_menu/main_menu.tscn"))
 
 
 func open(score: int, biggest: int, biggest_name: String) -> void:
@@ -36,10 +37,14 @@ func _save() -> void:
 	if not %NameRow.visible or %Save.disabled:
 		return
 	var player := Highscores.clean_name(%Name.text)
-	Highscores.add(player, _score, _biggest)
+	var rank := Highscores.add(player, _score, _biggest)
 	Settings.last_name = player
 	Settings.save()
 	%Save.disabled = true
 	%Name.editable = false
 	%Save.text = tr("GAMEOVER_SAVED")
-	%PlayAgain.grab_focus()
+	# A score that makes the top 10 goes straight to the table.
+	if rank >= 0:
+		Router.go("res://menus/highscores/highscores.tscn")
+	else:
+		%PlayAgain.grab_focus()

@@ -5,11 +5,6 @@ extends RigidBody2D
 
 signal touched_twin(a: Planet, b: Planet)
 
-## Drag while flying: a curved throw slowly spirals in instead of orbiting
-## forever. The trajectory preview uses the same value.
-const FLIGHT_DAMP := 0.7
-## Drag once it has touched something, so the pile calms down.
-const SETTLED_DAMP := 1.5
 
 var tier := 0
 var data: PlanetTier
@@ -41,11 +36,16 @@ func setup(t: int, d: PlanetTier) -> void:
 
 func _ready() -> void:
 	if not settled:
-		linear_damp = FLIGHT_DAMP
+		linear_damp = Tuning.flight_damp
 	contact_monitor = true
 	max_contacts_reported = 6
 	body_entered.connect(_on_body_entered)
 	dropped_at = Time.get_ticks_msec() / 1000.0
+
+
+## Re-applies the drag after the debug panel changes it.
+func apply_tuning() -> void:
+	linear_damp = Tuning.settled_damp if settled else Tuning.flight_damp
 
 
 func _process(_delta: float) -> void:
@@ -58,7 +58,7 @@ func _process(_delta: float) -> void:
 func _on_body_entered(other: Node) -> void:
 	if not settled:
 		settled = true
-		linear_damp = SETTLED_DAMP
+		linear_damp = Tuning.settled_damp
 	_check_twin(other)
 
 

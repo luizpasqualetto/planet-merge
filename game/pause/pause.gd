@@ -4,12 +4,16 @@ extends CanvasLayer
 
 signal restart_requested
 
+const SETTINGS := preload("res://menus/settings/settings.tscn")
+
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	visible = false
 	%Resume.pressed.connect(close)
 	%Restart.pressed.connect(func(): restart_requested.emit())
+	%Settings.pressed.connect(_open_settings)
+	%MainMenu.pressed.connect(func(): Router.go("res://menus/main_menu/main_menu.tscn"))
 
 
 func open() -> void:
@@ -25,7 +29,14 @@ func close() -> void:
 	get_tree().paused = false
 
 
+func _open_settings() -> void:
+	var s := SETTINGS.instantiate()
+	s.embedded = true
+	add_child(s)
+	s.closed.connect(func(): %Settings.grab_focus())
+
+
 func _unhandled_input(event: InputEvent) -> void:
-	if visible and event.is_action_pressed("pause"):
+	if visible and event.is_action_pressed("pause") and get_child_count() <= 2:
 		close()
 		get_viewport().set_input_as_handled()

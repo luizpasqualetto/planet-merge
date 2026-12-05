@@ -15,6 +15,10 @@ func _ready() -> void:
 	await _test_preview_matches_flight()
 	await _test_strong_throw_still_lands()
 	await _test_game_over()
+	await _test_tuning_applies_live()
+	await _test_debug_panel()
+	_test_highscores()
+	await _test_menus_load()
 	print("RESULT: ", "FAIL (%d)" % failures if failures else "ALL PASSED")
 	get_tree().quit(1 if failures else 0)
 
@@ -178,3 +182,62 @@ func _test_game_over() -> void:
 	_check(g.over, "a settled body past the danger ring ends the run")
 	_check(g.get_node("GameOver").visible, "game over screen opens")
 	await _free(g)
+
+
+func _test_tuning_applies_live() -> void:
+	var g := await _new_game()
+	var p: Planet = g._spawn_planet(2, C + Vector2(0, -200))
+	Tuning.set_value("gravity", 2000.0)
+	Tuning.set_value("flight_damp", 1.2)
+	_check(is_equal_approx(g.get_node("Arena/Gravity").gravity, 2000.0), "changing gravity updates the arena at once")
+	_check(is_equal_approx(p.linear_damp, 1.2), "changing flight drag updates bodies already in flight")
+	Tuning.reset()
+	_check(Tuning.is_default() and is_equal_approx(g.get_node("Arena/Gravity").gravity, 1400.0), "reset restores the defaults")
+	await _free(g)
+
+
+func _test_debug_panel() -> void:
+	var g := await _new_game()
+	var dbg = g.get_node_or_null("DebugPanel")
+	_check(dbg != null, "the game has a debug panel")
+	if dbg == null:
+		await _free(g)
+		return
+	dbg._tier.select(6)
+	dbg._spawn()
+	await get_tree().process_frame
+	var ps := _planets(g)
+	_check(ps.size() == 1 and ps[0].tier == 6, "debug Spawn adds the chosen tier")
+	dbg._keep.button_pressed = true
+	var th = g.get_node("Thrower")
+	th.enabled = true
+	th.throw()
+	_check(th.current == 6, "debug Hold + Keep keeps throwing the chosen tier")
+	dbg._clear()
+	await get_tree().process_frame
+	_check(_planets(g).is_empty(), "debug Clear pile empties the arena")
+	await _free(g)
+
+
+func _test_highscores() -> void:
+	var saved: Array = Highscores.entries.duplicate(true)
+	Highscores.entries = []
+	_check(Highscores.clean_name("  Ana<script>  ") == "Anascript", "names keep only letters, digits, spaces, - and _")
+	_check(Highscores.clean_name("ABCDEFGHIJKLMNOP").length() == 12, "names are cut to 12 characters")
+	for i in 12:
+		Highscores.add("P%d" % i, (i + 1) * 10, 0)
+	_check(Highscores.entries.size() == 10 and Highscores.best() == 120, "the table keeps the top 10, best first")
+	_check(not Highscores.qualifies(20) and Highscores.qualifies(40), "only a score above #10 qualifies")
+	_check(Highscores.add("Tie", 120, 0) == 1, "a tie goes after the older entry")
+	Highscores.entries = saved
+	Highscores._save()
+
+
+func _test_menus_load() -> void:
+	for path in ["res://menus/main_menu/main_menu.tscn", "res://menus/settings/settings.tscn", "res://menus/highscores/highscores.tscn"]:
+		var scene: Node = load(path).instantiate()
+		add_child(scene)
+		await get_tree().process_frame
+		_check(scene.is_inside_tree(), "%s opens" % path.get_file())
+		scene.queue_free()
+		await get_tree().process_frame

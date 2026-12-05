@@ -10,6 +10,7 @@ const PLANET := preload("res://game/planet/planet.tscn")
 const BURST := preload("res://game/fx/merge_burst.tscn")
 const POPUP := preload("res://game/fx/score_popup.tscn")
 const BLACK_HOLE := preload("res://game/fx/black_hole.tscn")
+const DEBUG_PANEL := preload("res://game/debug/debug_panel.gd")
 
 @export var ladder: PlanetLadder = preload("res://data/planet_ladder.tres")
 
@@ -39,6 +40,17 @@ func _ready() -> void:
 	_pause.restart_requested.connect(Router.reload)
 	_game_over.play_again.connect(Router.reload)
 	_thrower.start(ladder)
+	Tuning.changed.connect(_on_tuning_changed)
+	var debug := DEBUG_PANEL.new()
+	debug.name = "DebugPanel"
+	add_child(debug)
+	debug.setup(self)
+	_hud.debug_pressed.connect(debug.toggle)
+
+
+func _on_tuning_changed() -> void:
+	for p in _planets.get_children():
+		(p as Planet).apply_tuning()
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -126,7 +138,7 @@ func _spawn_planet(t: int, pos: Vector2, vel := Vector2.ZERO, settled := false) 
 	p.setup(t, ladder.get_tier(t))
 	if settled:
 		p.settled = true
-		p.linear_damp = Planet.SETTLED_DAMP
+		p.linear_damp = Tuning.settled_damp
 	p.position = pos
 	p.linear_velocity = vel
 	p.touched_twin.connect(_on_touched_twin)

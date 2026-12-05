@@ -53,7 +53,11 @@ jobs:
         run: $GODOT --headless --path . --import
 
       - name: Gameplay tests
-        run: $GODOT --headless --path . res://tests/test_game.tscn
+        run: |
+          set -o pipefail
+          $GODOT --headless --path . res://tests/test_game.tscn 2>&1 | tee test.log
+          # A script error can abort a test before its checks run, so fail on any.
+          if grep -q "SCRIPT ERROR" test.log; then echo "::error::Script errors during tests"; exit 1; fi
 
       - name: Export web build
         run: |
