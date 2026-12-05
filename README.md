@@ -95,9 +95,9 @@ ladder or physics.
 single-threaded web build on every push and pull request. The build is attached
 to each run as an artifact. The export goes to `build/web/`, which is never committed.
 
-**Preview on GitHub Pages (optional):** set Settings → Pages → Source to
-*GitHub Actions*, then add a repository variable `PAGES_PREVIEW` = `true`.
-Each push to `main` then publishes a playable copy.
+**GitHub Pages:** with Settings → Pages → Source set to *GitHub Actions*, each
+push to `main` publishes the game to pasqualetto.tech/planet-merge/. To redeploy
+without a change, use Actions → Build web → Run workflow on `main`.
 
 The AWS deploy (game S3 bucket behind the portfolio's CloudFront, game CSP,
 OIDC role) comes with the launch milestone.
