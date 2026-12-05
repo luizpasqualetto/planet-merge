@@ -1,0 +1,18 @@
+# Godot cache, rebuilt automatically when the project opens
+.godot/
+
+# Translation files Godot generates from translations.csv on import
+*.translation
+
+# Android build template, only used for Android exports
+/android/
+
+# Web export output: the GitHub workflow builds it, so it's not committed
+/build/
+
+# OS and editor clutter
+.DS_Store
+Thumbs.db
+desktop.ini
+*.tmp
+.vscode/
