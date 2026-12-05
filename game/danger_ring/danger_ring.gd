@@ -18,6 +18,12 @@ func _ready() -> void:
 	_timer.timeout.connect(func():
 		active = false
 		triggered.emit())
+	danger_started.connect(Audio.set_alarm.bind(true))
+	danger_cleared.connect(Audio.set_alarm.bind(false))
+
+
+func _exit_tree() -> void:
+	Audio.set_alarm(false)
 
 
 func is_over_line(p: Planet, now: float) -> bool:

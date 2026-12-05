@@ -20,6 +20,7 @@ func _ready() -> void:
 	_test_highscores()
 	await _test_menus_load()
 	await _test_art_style_switch()
+	await _test_sounds()
 	print("RESULT: ", "FAIL (%d)" % failures if failures else "ALL PASSED")
 	get_tree().quit(1 if failures else 0)
 
@@ -266,3 +267,46 @@ func _test_art_style_switch() -> void:
 	Settings.set_art_style(before)
 	await _free(g)
 
+
+
+func _test_sounds() -> void:
+	var before := Settings.art_style
+	for style in Audio.STYLES:
+		var missing := []
+		for n in Audio.SOUNDS + ["music"]:
+			if not Audio.sets[style].has(n):
+				missing.append(n)
+		for n in Audio.TIERED:
+			for t in Audio.TIERS:
+				if not Audio.sets[style].has("%s_%02d" % [n, t]):
+					missing.append("%s_%02d" % [n, t])
+		_check(missing.is_empty(), "%s has every sound %s" % [style, missing])
+		_check(Audio.sets[style]["music"].loop, "%s music loops" % style)
+	Settings.set_art_style("pixel")
+	_check(Audio.music_stream() == Audio.sets["pixel"]["music"], "Pixel style plays the chip music")
+	Settings.set_art_style("nebula")
+	_check(Audio.music_stream() == Audio.sets["nebula"]["music"], "Nebula style plays the ambient music")
+	var g := await _new_game()
+	Audio.last_played = ""
+	g._on_thrown(0, C + Vector2(0, -300), Vector2.ZERO)
+	_check(Audio.last_played == "throw", "a throw whooshes")
+	var p: Planet = _planets(g)[0]
+	await _frames(240)
+	_check(p.settled, "the thrown body lands")
+	await get_tree().create_timer(0.1).timeout
+	var a: Planet = g._spawn_planet(8, C + Vector2(-60, -200), Vector2.ZERO, true)
+	var b: Planet = g._spawn_planet(8, C + Vector2(60, -200), Vector2.ZERO, true)
+	g._on_touched_twin(a, b)
+	_check(Audio.last_played == "star", "merging two Gas giants into a Red dwarf plays the star sound")
+	g._danger.danger_started.emit()
+	_check(Audio.is_alarm_on(), "the danger warning repeats while a body is past the ring")
+	g._end_run()
+	_check(not Audio.is_alarm_on(), "the warning stops when the run ends")
+	await _free(g)
+	var btn := Button.new()
+	add_child(btn)
+	await get_tree().create_timer(0.1).timeout
+	btn.pressed.emit()
+	_check(Audio.last_played == "ui", "menu buttons click")
+	btn.queue_free()
+	Settings.set_art_style(before)

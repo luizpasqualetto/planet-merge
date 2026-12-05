@@ -4,6 +4,8 @@ extends RigidBody2D
 ## game.gd does the merging.
 
 signal touched_twin(a: Planet, b: Planet)
+## The first time this body touches the pile or the hole after a throw.
+signal landed
 
 
 var tier := 0
@@ -47,6 +49,7 @@ func _on_body_entered(other: Node) -> void:
 	if not settled:
 		settled = true
 		linear_damp = Tuning.settled_damp
+		landed.emit()
 	_check_twin(other)
 
 

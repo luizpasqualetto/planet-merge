@@ -86,7 +86,7 @@ func _physics_process(_delta: float) -> void:
 
 func _on_thrown(t: int, pos: Vector2, vel: Vector2) -> void:
 	_spawn_planet(t, pos, vel)
-	Audio.play("drop")
+	Audio.play("throw")
 
 
 func _on_touched_twin(a: Planet, b: Planet) -> void:
@@ -103,7 +103,7 @@ func _on_touched_twin(a: Planet, b: Planet) -> void:
 		# Two Suns collapse into a black hole.
 		add_score(BLACK_HOLE_POINTS, pos, Color("#ffcf8a"))
 		_spawn_black_hole.call_deferred(pos)
-		Audio.play("black_hole")
+		Audio.play("hole")
 		return
 	var d := ladder.get_tier(next)
 	biggest = maxi(biggest, next)
@@ -115,6 +115,8 @@ func _on_touched_twin(a: Planet, b: Planet) -> void:
 	# Physics callbacks can't add bodies directly, so wait for the next idle frame.
 	_spawn_planet.call_deferred(next, pos, vel, true)
 	Audio.play_merge(next)
+	if d.is_star:
+		Audio.play("star")
 
 
 ## Merges within COMBO_WINDOW seconds of each other add 10% per step.
@@ -142,6 +144,7 @@ func _spawn_planet(t: int, pos: Vector2, vel := Vector2.ZERO, settled := false) 
 	p.position = pos
 	p.linear_velocity = vel
 	p.touched_twin.connect(_on_touched_twin)
+	p.landed.connect(func(): Audio.play_tier("land", p.tier))
 	p.add_to_group("planets")
 	_planets.add_child(p)
 	biggest = maxi(biggest, t)
@@ -162,5 +165,6 @@ func _end_run() -> void:
 	_thrower.queue_redraw()
 	for p in _planets.get_children():
 		(p as Planet).set_deferred("freeze", true)
-	Audio.play("game_over")
+	Audio.set_alarm(false)
+	Audio.play("over")
 	_game_over.open(score, biggest, ladder.get_tier(biggest).name_key)

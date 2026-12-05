@@ -27,6 +27,16 @@ drawn by shaders in `art/shaders/`; each tier's colours and surface type live
 in `data/planet_ladder.tres` (regenerate with `tools/make_ladder.gd`). Pixel
 fonts are Pixelify Sans and Press Start 2P (SIL OFL, licences in `assets/fonts/`).
 
+**Sound.** Each art style has its own sound set and music loop in
+`assets/audio/<style>/`, and the game plays the set that matches the current
+style. Landing sounds drop lower and merge notes climb a pentatonic scale as the
+tiers grow (one file per tier), so a merge chain plays a short tune. Every sound is
+synthesised from a recipe in `tools/sound_board.html` (open it in a browser to
+listen), so there are no third-party samples. To change one, edit its recipe or
+the picks in `tools/render_sounds.js`, then run
+`node tools/render_sounds.js /tmp/wav` (needs Playwright) and convert to OGG with
+ffmpeg as described at the top of that script.
+
 **Debug tools.** Press **F3** in a run, or turn on Settings → Debug tools and tap
 **DBG** in the HUD. Pick a tier to hold (every throw uses it), spawn one at the
 centre, clear the pile, and tune gravity, flight/settled drag, hole spin and max
@@ -47,7 +57,8 @@ and use **Run in Browser** at the top right.
 | `game/` | The play screen and one folder per scene (arena, thrower, planet, danger ring, HUD, pause, game over, effects) |
 | `i18n/` | `translations.csv` with every visible word in EN-US and PT-BR |
 | `tests/` | Headless gameplay checks, run in CI |
-| `tools/` | Scripts that regenerate the input map, tier ladder and theme |
+| `assets/` | Fonts and the rendered sound sets (`audio/nebula`, `audio/pixel`) |
+| `tools/` | Scripts that regenerate the input map, tier ladder and theme; the sound board and its renderer |
 
 Tune the game in the Inspector on `data/planet_ladder.tres`; the code reads everything from there.
 
