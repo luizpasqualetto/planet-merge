@@ -1,5 +1,6 @@
 extends Control
-## The local top 10: rank, name, score and the biggest body reached.
+## The local top 10 of each mode: rank, name, score and the biggest body
+## reached. Opens on the mode of the run just saved, else the menu's mode.
 ## The #1 row is gold; the entry just added (Highscores.last_rank) glows red.
 
 const ROW_FONT := 24
@@ -9,23 +10,34 @@ const DIM := Color("#9aa3c7")
 const RED := Color(0.8, 0.11, 0.11)
 
 var ladder: PlanetLadder = preload("res://data/planet_ladder.tres")
+var mode := ""
 
 
 func _ready() -> void:
 	%Back.pressed.connect(func(): Router.go("res://menus/main_menu/main_menu.tscn"))
-	_fill()
+	%ModeNormal.pressed.connect(func(): _show("normal"))
+	%ModeHard.pressed.connect(func(): _show("hard"))
+	_show(Highscores.last_mode if Highscores.last_rank >= 0 else Settings.game_mode)
 	%Back.grab_focus()
+
+
+func _show(m: String) -> void:
+	mode = m
+	%ModeNormal.button_pressed = m != "hard"
+	%ModeHard.button_pressed = m == "hard"
+	_fill()
 
 
 func _fill() -> void:
 	var list: GridContainer = %List
 	for c in list.get_children():
 		c.queue_free()
-	%Empty.visible = Highscores.entries.is_empty()
-	for i in Highscores.entries.size():
-		var e: Dictionary = Highscores.entries[i]
+	var entries := Highscores.entries(mode)
+	%Empty.visible = entries.is_empty()
+	for i in entries.size():
+		var e: Dictionary = entries[i]
 		var color := GOLD if i == 0 else INK
-		var fresh := i == Highscores.last_rank
+		var fresh := i == Highscores.last_rank and mode == Highscores.last_mode
 		var tier: int = clampi(int(e.get("tier", 0)), 0, ladder.size() - 1)
 		var cells := ["%d." % (i + 1), str(e.name), str(e.score), tr(ladder.get_tier(tier).name_key)]
 		for col in cells.size():

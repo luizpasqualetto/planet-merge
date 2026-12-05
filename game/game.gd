@@ -23,6 +23,8 @@ const DEBUG_PANEL := preload("res://game/debug/debug_panel.gd")
 var score := 0
 var biggest := 0
 var over := false
+## "normal" or "hard", from the main menu. Fixed for the whole run.
+var mode := Settings.game_mode
 var _combo := 0
 var _last_merge := -10.0
 ## Game time in seconds; stops while paused.
@@ -43,10 +45,13 @@ var trauma := 0.0
 func _ready() -> void:
 	_hud.ladder = ladder
 	_hud.set_score(0)
-	_hud.set_best(Highscores.best())
+	_hud.set_best(Highscores.best(mode))
+	_hud.set_mode(mode)
+	_thrower.hard = mode == "hard"
 	_hud.pause_pressed.connect(_pause.open)
 	_thrower.thrown.connect(_on_thrown)
 	_thrower.next_changed.connect(_hud.set_next)
+	_thrower.too_weak.connect(_hud.show_hint)
 	_danger.triggered.connect(_end_run)
 	_pause.restart_requested.connect(Router.reload)
 	_game_over.play_again.connect(Router.reload)
@@ -224,4 +229,4 @@ func _end_run() -> void:
 	Audio.set_alarm(false)
 	Audio.play("over")
 	shake(0.5)
-	_game_over.open(score, biggest, ladder.get_tier(biggest).name_key)
+	_game_over.open(score, biggest, ladder.get_tier(biggest).name_key, mode)

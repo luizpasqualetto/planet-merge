@@ -134,6 +134,8 @@ func _build() -> void:
 	actions.add_child(_button("Clear pile", _clear))
 	actions.add_child(_button("Reset values", func(): Tuning.reset()))
 	actions.add_child(_button("Copy values", _copy))
+	# Ends the run now, to try the game over screen and the name box.
+	actions.add_child(_button("End run", func(): if game: game._end_run()))
 	_info.add_theme_font_size_override("font_size", 14)
 	_info.add_theme_color_override("font_color", Color("#9aa3c7"))
 	box.add_child(_info)

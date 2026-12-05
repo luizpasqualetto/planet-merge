@@ -34,6 +34,24 @@ theme_type_variation = &"TitleLabel"
 text = "MENU_HIGHSCORES"
 horizontal_alignment = 1
 
+[node name="Modes" type="HBoxContainer" parent="Panel/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="ModeNormal" type="Button" parent="Panel/VBox/Modes"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+toggle_mode = true
+text = "MODE_NORMAL"
+
+[node name="ModeHard" type="Button" parent="Panel/VBox/Modes"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+toggle_mode = true
+text = "MODE_HARD"
+
 [node name="Empty" type="Label" parent="Panel/VBox"]
 unique_name_in_owner = true
 layout_mode = 2

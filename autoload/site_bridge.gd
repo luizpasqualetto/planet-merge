@@ -56,3 +56,11 @@ func exit_game() -> void:
 
 func site_url(host: String) -> String:
 	return "/" if host == SITE_HOST or host == "www." + SITE_HOST else SITE_URL
+
+
+## iPhones only open the on-screen keyboard when a text field gets focus inside
+## the visitor's own tap, and Godot reacts to taps a frame later, so its own
+## text boxes never get a keyboard there. On touch screens a real HTML <input>
+## sits over the name box instead (see HtmlTextInput).
+func wants_html_input() -> bool:
+	return is_web() and DisplayServer.is_touchscreen_available()

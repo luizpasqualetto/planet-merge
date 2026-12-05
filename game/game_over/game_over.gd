@@ -6,6 +6,9 @@ signal play_again
 
 var _score := 0
 var _biggest := 0
+var _mode := "normal"
+## Phones type the name into an HTML input laid over %Name (see SiteBridge).
+var _html: HtmlTextInput
 
 
 func _ready() -> void:
@@ -17,17 +20,25 @@ func _ready() -> void:
 	%MainMenu.pressed.connect(func(): Router.go("res://menus/main_menu/main_menu.tscn"))
 
 
-func open(score: int, biggest: int, biggest_name: String) -> void:
+func open(score: int, biggest: int, biggest_name: String, mode := "normal") -> void:
 	_score = score
 	_biggest = biggest
+	_mode = mode
 	%Score.text = "%s: %d" % [tr("GAMEOVER_SCORE"), score]
 	%Biggest.text = "%s: %s" % [tr("GAMEOVER_BIGGEST"), tr(biggest_name)]
-	var qualifies := Highscores.qualifies(score)
+	var qualifies := Highscores.qualifies(score, mode)
 	%NewHighscore.visible = qualifies
 	%NameRow.visible = qualifies
 	%Name.text = Settings.last_name
 	visible = true
-	if qualifies:
+	if qualifies and SiteBridge.wants_html_input():
+		_html = HtmlTextInput.new()
+		_html.name = "HtmlName"
+		add_child(_html)
+		_html.submitted.connect(_save)
+		_html.attach(%Name)
+		%Save.grab_focus()
+	elif qualifies:
 		%Name.grab_focus()
 	else:
 		%PlayAgain.grab_focus()
@@ -36,8 +47,11 @@ func open(score: int, biggest: int, biggest_name: String) -> void:
 func _save() -> void:
 	if not %NameRow.visible or %Save.disabled:
 		return
+	if _html != null and _html.is_active():
+		%Name.text = _html.text()
+		_html.detach()
 	var player := Highscores.clean_name(%Name.text)
-	var rank := Highscores.add(player, _score, _biggest)
+	var rank := Highscores.add(player, _score, _biggest, _mode)
 	Settings.last_name = player
 	Settings.save()
 	%Save.disabled = true

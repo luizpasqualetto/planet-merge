@@ -23,6 +23,9 @@ var fullscreen := false
 var debug_tools := false
 ## "nebula" or "pixel"; see the Art autoload.
 var art_style := "nebula"
+## "normal" (throw from anywhere on the orbit) or "hard" (throw only from the
+## bottom). Picked on the main menu; each has its own highscores.
+var game_mode := "normal"
 
 
 func _ready() -> void:
@@ -39,6 +42,7 @@ func _ready() -> void:
 		fullscreen = cfg.get_value("general", "fullscreen", false)
 		debug_tools = cfg.get_value("general", "debug_tools", false)
 		art_style = cfg.get_value("general", "art_style", "nebula")
+		game_mode = cfg.get_value("general", "game_mode", "normal")
 	else:
 		performance_mode = SiteBridge.prefers_reduced_motion()
 	var site := SiteBridge.site_language()
@@ -78,6 +82,13 @@ func set_language(locale: String) -> void:
 
 func set_art_style(s: String) -> void:
 	art_style = s
+	save()
+
+
+func set_game_mode(m: String) -> void:
+	if m not in ["normal", "hard"]:
+		return
+	game_mode = m
 	save()
 
 
@@ -128,5 +139,6 @@ func save() -> void:
 	cfg.set_value("general", "fullscreen", fullscreen)
 	cfg.set_value("general", "debug_tools", debug_tools)
 	cfg.set_value("general", "art_style", art_style)
+	cfg.set_value("general", "game_mode", game_mode)
 	cfg.save(PATH)
 	changed.emit()

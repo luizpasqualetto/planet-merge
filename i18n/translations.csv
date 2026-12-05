@@ -49,3 +49,9 @@ SETTINGS_CLEAR,Clear highscores,Apagar recordes
 SETTINGS_CLEAR_CONFIRM,Are you sure?,Tem certeza?
 YES,Yes,Sim
 NO,No,Não
+MODE_NORMAL,Normal,Normal
+MODE_HARD,Hard,Difícil
+MODE_NORMAL_DESC,Throw from anywhere on the orbit.,Lance de qualquer ponto da órbita.
+MODE_HARD_DESC,Every throw starts at the bottom. Curve it around the hole.,Todo lançamento sai de baixo. Faça a curva em volta do buraco.
+HUD_BEST_HARD,Hard best,Recorde difícil
+HINT_DRAG,Drag along the orbit to throw,Arraste pela órbita para lançar

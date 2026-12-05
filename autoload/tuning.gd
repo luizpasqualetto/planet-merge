@@ -18,6 +18,9 @@ const DEFAULTS := {
 	"hole_spin": 0.25,
 	## Sideways throw speed at full drag, px/s. Keep under sqrt(gravity × 325).
 	"max_side_speed": 560.0,
+	## Smallest drag (0..1 of a full sweep) that throws. Less than this only
+	## moves the body, so a tap never drops one straight in.
+	"min_throw_power": 0.2,
 }
 ## Slider ranges for the debug panel: [min, max, step].
 const RANGES := {
@@ -26,6 +29,7 @@ const RANGES := {
 	"settled_damp": [0.0, 6.0, 0.1],
 	"hole_spin": [-1.5, 1.5, 0.05],
 	"max_side_speed": [100.0, 900.0, 10.0],
+	"min_throw_power": [0.0, 0.6, 0.02],
 }
 
 var gravity: float
@@ -33,6 +37,7 @@ var flight_damp: float
 var settled_damp: float
 var hole_spin: float
 var max_side_speed: float
+var min_throw_power: float
 
 
 func _ready() -> void:
