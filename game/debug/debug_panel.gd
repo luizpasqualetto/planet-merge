@@ -12,6 +12,8 @@ var _keep := CheckBox.new()
 var _info := Label.new()
 var _sliders := {}
 var _values := {}
+var _body := VBoxContainer.new()
+var _fold: Button
 
 
 func _ready() -> void:
@@ -26,6 +28,7 @@ func toggle() -> void:
 	visible = not visible
 	if visible:
 		_refresh_sliders()
+		_place.call_deferred()
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -40,31 +43,66 @@ func _process(_delta: float) -> void:
 				game.get_node("Planets").get_child_count(), tr(game.ladder.get_tier(game.biggest).name_key)]
 
 
+## A small theme of its own, so the panel stays compact in either art style.
+func _compact_theme() -> Theme:
+	var th := Theme.new()
+	th.default_font_size = 16
+	var box := func(fill: Color, line: Color, pad_v: int, pad_h: int) -> StyleBoxFlat:
+		var b := StyleBoxFlat.new()
+		b.bg_color = fill
+		b.border_color = line
+		b.set_border_width_all(1)
+		b.set_corner_radius_all(8)
+		b.content_margin_top = pad_v
+		b.content_margin_bottom = pad_v
+		b.content_margin_left = pad_h
+		b.content_margin_right = pad_h
+		return b
+	var ice := Color("#8fd3ff")
+	th.set_stylebox("panel", "PanelContainer", box.call(Color(0.031, 0.047, 0.118, 0.9), Color(ice, 0.35), 10, 12))
+	th.set_stylebox("normal", "Button", box.call(Color(0.06, 0.09, 0.2), Color(ice, 0.35), 5, 10))
+	th.set_stylebox("hover", "Button", box.call(Color(0.09, 0.13, 0.28), ice, 5, 10))
+	th.set_stylebox("pressed", "Button", box.call(Color(0.5, 0.08, 0.08), Color("#ff6a6a"), 5, 10))
+	th.set_stylebox("focus", "Button", StyleBoxEmpty.new())
+	th.set_stylebox("normal", "OptionButton", box.call(Color(0.06, 0.09, 0.2), Color(ice, 0.35), 5, 10))
+	th.set_stylebox("slider", "HSlider", box.call(Color(ice, 0.15), Color(ice, 0.3), 2, 2))
+	th.set_stylebox("grabber_area", "HSlider", box.call(Color(ice, 0.6), Color(ice, 0.8), 2, 2))
+	th.set_color("font_color", "Label", Color("#e9edff"))
+	return th
+
+
 func _build() -> void:
-	_panel.position = Vector2(16, 820)
-	_panel.size = Vector2(688, 0)
+	_panel.set_meta("own_theme", true)
+	_panel.theme = _compact_theme()
+	_panel.position = Vector2(12, 0)
+	_panel.custom_minimum_size = Vector2(696, 0)
 	add_child(_panel)
 	var box := VBoxContainer.new()
-	box.add_theme_constant_override("separation", 6)
+	box.add_theme_constant_override("separation", 4)
 	_panel.add_child(box)
 
 	var head := HBoxContainer.new()
 	box.add_child(head)
-	head.add_child(_label("Debug", 24, Color("#ffcf8a"), true))
-	var close := _button("Close (F3)", toggle)
-	head.add_child(close)
+	var title := _label("Debug", 18, Color("#ffcf8a"), true)
+	head.add_child(title)
+	_fold = _button("Hide sliders", _toggle_fold)
+	head.add_child(_fold)
+	head.add_child(_button("Close (F3)", toggle))
+	_body.add_theme_constant_override("separation", 4)
+	box.add_child(_body)
+	box = _body
 
 	var row := HBoxContainer.new()
 	box.add_child(row)
 	_tier.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_tier.custom_minimum_size.x = 200
 	_tier.clip_text = true
-	_tier.add_theme_font_size_override("font_size", 18)
+	_tier.add_theme_font_size_override("font_size", 16)
 	row.add_child(_tier)
 	row.add_child(_button("Hold", _hold))
 	row.add_child(_button("Spawn", _spawn))
 	_keep.text = "Keep"
-	_keep.add_theme_font_size_override("font_size", 18)
+	_keep.add_theme_font_size_override("font_size", 16)
 	_keep.toggled.connect(func(_on): _hold())
 	row.add_child(_keep)
 
@@ -72,7 +110,7 @@ func _build() -> void:
 		var r: Array = Tuning.RANGES[key]
 		var line := HBoxContainer.new()
 		box.add_child(line)
-		var name := _label(key.replace("_", " "), 17, Color("#9aa3c7"))
+		var name := _label(key.replace("_", " "), 15, Color("#9aa3c7"))
 		name.custom_minimum_size.x = 150
 		line.add_child(name)
 		var s := HSlider.new()
@@ -84,7 +122,7 @@ func _build() -> void:
 		s.focus_mode = Control.FOCUS_NONE
 		s.value_changed.connect(func(v): Tuning.set_value(key, v))
 		line.add_child(s)
-		var val := _label("", 17, Color("#e9edff"))
+		var val := _label("", 15, Color("#e9edff"))
 		val.custom_minimum_size.x = 60
 		val.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 		line.add_child(val)
@@ -96,9 +134,23 @@ func _build() -> void:
 	actions.add_child(_button("Clear pile", _clear))
 	actions.add_child(_button("Reset values", func(): Tuning.reset()))
 	actions.add_child(_button("Copy values", _copy))
-	_info.add_theme_font_size_override("font_size", 16)
+	_info.add_theme_font_size_override("font_size", 14)
 	_info.add_theme_color_override("font_color", Color("#9aa3c7"))
 	box.add_child(_info)
+
+
+## Folds the panel down to its title row, so it covers less of the arena.
+func _toggle_fold() -> void:
+	_body.visible = not _body.visible
+	_fold.text = "Show sliders" if not _body.visible else "Hide sliders"
+	_place()
+
+
+## Keeps the panel inside the screen, pinned to the bottom edge.
+func _place() -> void:
+	_panel.reset_size()
+	var screen := get_viewport().get_visible_rect().size
+	_panel.position = Vector2((screen.x - _panel.size.x) / 2.0, screen.y - _panel.size.y - 10.0)
 
 
 func setup(g: Node) -> void:
@@ -159,6 +211,6 @@ func _button(text: String, action: Callable) -> Button:
 	var b := Button.new()
 	b.text = text
 	b.focus_mode = Control.FOCUS_NONE
-	b.add_theme_font_size_override("font_size", 18)
+	b.add_theme_font_size_override("font_size", 16)
 	b.pressed.connect(action)
 	return b
