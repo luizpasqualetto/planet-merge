@@ -38,9 +38,21 @@ func set_site_language(code: String) -> void:
 		storage.setItem(LANG_KEY, code)
 
 
+## The portfolio. While the game is served from another host (GitHub Pages or
+## a subdomain), "Back to site" must name it in full; on the portfolio's own
+## host "/" is enough.
+const SITE_HOST := "pasqualetto.tech"
+const SITE_URL := "https://pasqualetto.tech/"
+
+
 ## On the web a game can't close its tab, so Exit returns to the portfolio.
 func exit_game() -> void:
 	if is_web():
-		JavaScriptBridge.get_interface("location").assign("/")
+		var location = JavaScriptBridge.get_interface("location")
+		location.assign(site_url(str(location.hostname)))
 	else:
 		get_tree().quit()
+
+
+func site_url(host: String) -> String:
+	return "/" if host == SITE_HOST or host == "www." + SITE_HOST else SITE_URL
