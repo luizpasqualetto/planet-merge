@@ -11,7 +11,9 @@ signal landed
 var tier := 0
 var data: PlanetTier
 var merging := false
-var dropped_at := 0.0
+## Seconds of game time since this body was thrown or made. Game time stops
+## while paused, unlike the wall clock.
+var age := 0.0
 ## False while flying from the orbit; true from the first time it touches
 ## anything. Settled bodies get some damping so the pile calms down.
 var settled := false
@@ -37,7 +39,10 @@ func _ready() -> void:
 	contact_monitor = true
 	max_contacts_reported = 6
 	body_entered.connect(_on_body_entered)
-	dropped_at = Time.get_ticks_msec() / 1000.0
+
+
+func _physics_process(delta: float) -> void:
+	age += delta
 
 
 ## Re-applies the drag after the debug panel changes it.

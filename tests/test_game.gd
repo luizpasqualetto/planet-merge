@@ -24,6 +24,7 @@ func _ready() -> void:
 	await _test_portuguese()
 	_test_site_language()
 	await _test_performance_mode()
+	await _test_polish()
 	print("RESULT: ", "FAIL (%d)" % failures if failures else "ALL PASSED")
 	get_tree().quit(1 if failures else 0)
 
@@ -414,7 +415,7 @@ func _test_performance_mode() -> void:
 	var g := await _new_game()
 	g._spawn_planet(6, C + Vector2(0, -140))
 	await get_tree().process_frame
-	var star: Sprite2D = g.get_node("Starfield")
+	var star: Sprite2D = g.get_node("Backdrop/Starfield")
 	_check(star.material != null and star.material.get_shader_parameter("layer") == 2, "the nebula haze is baked once and only the stars are drawn live")
 	Settings.set_performance_mode(true)
 	await get_tree().process_frame
@@ -425,5 +426,27 @@ func _test_performance_mode() -> void:
 	Settings.set_performance_mode(false)
 	await get_tree().process_frame
 	_check(get_window().content_scale_mode == Window.CONTENT_SCALE_MODE_CANVAS_ITEMS and m.get_shader_parameter("detail") == 1.0, "turning it off restores full detail")
+	Settings.set_performance_mode(before)
+	await _free(g)
+
+
+func _test_polish() -> void:
+	var before := Settings.performance_mode
+	Settings.set_performance_mode(false)
+	var g := await _new_game()
+	var ring = g.get_node("DangerRing")
+	var p: Planet = g._spawn_planet(3, C + Vector2(0, -Arena.DANGER_RADIUS - 10), Vector2.ZERO, true)
+	p.freeze = true
+	p.age = 5.0
+	await _frames(3)
+	_check(ring._over.has(p) and ring.progress() >= 0.0, "a body past the ring is picked out to glow")
+	var a: Planet = g._spawn_planet(5, C + Vector2(-50, 160), Vector2.ZERO, true)
+	var b: Planet = g._spawn_planet(5, C + Vector2(50, 160), Vector2.ZERO, true)
+	g._on_touched_twin(a, b)
+	_check(g.trauma > 0.0, "a big merge shakes the screen")
+	g.trauma = 0.0
+	Settings.set_performance_mode(true)
+	g.shake(1.0)
+	_check(g.trauma == 0.0, "no shake in performance mode (reduced motion)")
 	Settings.set_performance_mode(before)
 	await _free(g)
