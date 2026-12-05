@@ -1,0 +1,28 @@
+keys,en_US,pt_BR
+HUD_SCORE,Score,Pontos
+HUD_BEST,Best,Recorde
+HUD_NEXT,Next,Próximo
+PAUSE_TITLE,Paused,Pausado
+PAUSE_RESUME,Resume,Continuar
+PAUSE_RESTART,Restart,Reiniciar
+GAMEOVER_TITLE,Game over,Fim de jogo
+GAMEOVER_SCORE,Final score,Pontuação final
+GAMEOVER_BIGGEST,Biggest body,Maior corpo
+GAMEOVER_NEW_HIGHSCORE,New highscore!,Novo recorde!
+GAMEOVER_NAME,Your name,Seu nome
+GAMEOVER_SAVE,Save,Salvar
+GAMEOVER_SAVED,Saved,Salvo
+GAMEOVER_PLAY_AGAIN,Play again,Jogar de novo
+COMBO,Combo ×%d,Combo ×%d
+BLACK_HOLE,Black hole!,Buraco negro!
+TIER_ASTEROID,Asteroid,Asteroide
+TIER_MOON,Moon,Lua
+TIER_ROCKY,Rocky world,Mundo rochoso
+TIER_DESERT,Desert world,Mundo desértico
+TIER_LAVA,Lava world,Mundo de lava
+TIER_ICE,Ice world,Mundo gelado
+TIER_OCEAN,Ocean world,Mundo oceânico
+TIER_TOXIC,Toxic world,Mundo tóxico
+TIER_GAS,Gas giant,Gigante gasoso
+TIER_RED_DWARF,Red dwarf,Anã vermelha
+TIER_SUN,Sun,Sol
