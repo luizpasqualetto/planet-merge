@@ -42,7 +42,12 @@ func set_next(tier_index: int) -> void:
 func show_combo(step: int) -> void:
 	_combo.text = tr("COMBO") % step
 	_combo.modulate.a = 1.0
+	# Pop in, a little bigger for longer chains.
+	_combo.pivot_offset = _combo.size / 2.0
 	var t := create_tween()
+	if not Settings.performance_mode:
+		_combo.scale = Vector2.ONE * (1.25 + 0.08 * mini(step, 6))
+		t.tween_property(_combo, "scale", Vector2.ONE, 0.25).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	t.tween_interval(0.6)
 	t.tween_property(_combo, "modulate:a", 0.0, 0.4)
 

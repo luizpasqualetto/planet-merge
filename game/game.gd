@@ -5,6 +5,10 @@ const BLACK_HOLE_POINTS := 500
 const COMBO_WINDOW := 1.0
 const COMBO_STEP := 0.1
 const TOUCH_GAP := 1.5
+## Screen shake: how far (px) and how fast it settles. Off in performance mode,
+## which is also on for visitors who ask for reduced motion.
+const SHAKE_MAX := 14.0
+const SHAKE_DECAY := 1.6
 
 const PLANET := preload("res://game/planet/planet.tscn")
 const BURST := preload("res://game/fx/merge_burst.tscn")
@@ -19,6 +23,10 @@ var biggest := 0
 var over := false
 var _combo := 0
 var _last_merge := -10.0
+## Game time in seconds; stops while paused.
+var _clock := 0.0
+## 0..1; the shake offset grows with its square, so small bumps stay subtle.
+var trauma := 0.0
 
 @onready var _planets: Node2D = $Planets
 @onready var _fx: Node2D = $FX
@@ -27,6 +35,7 @@ var _last_merge := -10.0
 @onready var _danger := $DangerRing
 @onready var _pause := $PauseMenu
 @onready var _game_over := $GameOver
+@onready var _camera: Camera2D = $Camera
 
 
 func _ready() -> void:
@@ -53,6 +62,20 @@ func _on_tuning_changed() -> void:
 		(p as Planet).apply_tuning()
 
 
+func shake(amount: float) -> void:
+	if Settings.performance_mode:
+		return
+	trauma = minf(trauma + amount, 1.0)
+
+
+func _process(delta: float) -> void:
+	if trauma <= 0.0:
+		return
+	trauma = maxf(trauma - SHAKE_DECAY * delta, 0.0)
+	var s := trauma * trauma * SHAKE_MAX
+	_camera.offset = Vector2(randf_range(-s, s), randf_range(-s, s))
+
+
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("pause") and not over:
 		_pause.open()
@@ -65,7 +88,8 @@ func _notification(what: int) -> void:
 		_pause.open()
 
 
-func _physics_process(_delta: float) -> void:
+func _physics_process(delta: float) -> void:
+	_clock += delta
 	# The physics engine only reports bodies that press into each other. Two twins
 	# resting exactly side by side look touching but never report a contact, so
 	# also merge any pair whose edges are within TOUCH_GAP pixels.
@@ -104,6 +128,7 @@ func _on_touched_twin(a: Planet, b: Planet) -> void:
 		add_score(BLACK_HOLE_POINTS, pos, Color("#ffcf8a"))
 		_spawn_black_hole.call_deferred(pos)
 		Audio.play("hole")
+		shake(1.0)
 		return
 	var d := ladder.get_tier(next)
 	biggest = maxi(biggest, next)
@@ -117,11 +142,14 @@ func _on_touched_twin(a: Planet, b: Planet) -> void:
 	Audio.play_merge(next)
 	if d.is_star:
 		Audio.play("star")
+	# Big merges thump the screen; small ones don't.
+	if next >= 4:
+		shake(0.25 + 0.06 * (next - 4))
 
 
 ## Merges within COMBO_WINDOW seconds of each other add 10% per step.
 func add_score(points: int, pos: Vector2, tint: Color) -> void:
-	var now := Time.get_ticks_msec() / 1000.0
+	var now := _clock
 	_combo = _combo + 1 if now - _last_merge <= COMBO_WINDOW else 1
 	_last_merge = now
 	var gained := roundi(points * (1.0 + COMBO_STEP * (_combo - 1)))
@@ -167,4 +195,5 @@ func _end_run() -> void:
 		(p as Planet).set_deferred("freeze", true)
 	Audio.set_alarm(false)
 	Audio.play("over")
+	shake(0.5)
 	_game_over.open(score, biggest, ladder.get_tier(biggest).name_key)

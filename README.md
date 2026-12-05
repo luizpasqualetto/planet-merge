@@ -84,6 +84,11 @@ duplicates a body, that two Suns make a black hole, that the trajectory preview
 lands where the real throw does, that even a full-power throw falls in, and that
 the danger ring ends the run only after its countdown.
 
+**Balance runs.** `godot --headless --fixed-fps 60 --path . res://tests/sim_runs.tscn -- runs=12`
+plays whole runs with two bots at a person's throwing pace and prints a CSV
+(throws, seconds, score, biggest tier, black holes). Use it after changing the
+ladder or physics.
+
 ## Build and deploy
 
 `.github/workflows/build.yml` imports the project, runs the tests and exports the
