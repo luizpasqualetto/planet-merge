@@ -46,6 +46,8 @@ var _dragging := false
 var _drag_start := 0.0
 var _rng := RandomNumberGenerator.new()
 var _preview: PackedVector2Array = []
+var _view := BodyView.new()
+var _view_tier := -1
 
 @onready var _timer: Timer = $ThrowTimer
 
@@ -53,6 +55,22 @@ var _preview: PackedVector2Array = []
 func _ready() -> void:
 	_rng.randomize()
 	_timer.timeout.connect(func(): _ready_to_throw = true)
+	_view.name = "HeldView"
+	add_child(_view)
+	_view.visible = false
+	Art.changed.connect(queue_redraw)
+
+
+## The held body is drawn by a BodyView that follows the orbit position.
+func _sync_view() -> void:
+	_view.visible = enabled and ladder != null
+	if not _view.visible:
+		return
+	if _view_tier != current:
+		_view_tier = current
+		_view.setup(ladder.get_tier(current))
+	_view.at = held_position()
+	_view.modulate.a = 1.0 if _ready_to_throw else 0.35
 
 
 func start(l: PlanetLadder) -> void:
@@ -119,11 +137,13 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _process(delta: float) -> void:
 	if not enabled:
+		_view.visible = false
 		return
 	if not _dragging:
 		angle += Input.get_axis("move_left", "move_right") * KEY_TURN * delta
 		power = clampf(power + Input.get_axis("power_down", "power_up") * KEY_POWER * delta, -1.0, 1.0)
 	_update_preview()
+	_sync_view()
 	queue_redraw()
 
 
@@ -171,27 +191,46 @@ func _draw() -> void:
 		return
 	var d := ladder.get_tier(current)
 	var held := held_position()
+	var pix := Art.is_pixel()
+	var q := Art.PIXEL_SIZE
 	# Trajectory dots, fading with distance, and a ghost where it lands.
 	if _ready_to_throw:
 		var n := _preview.size()
 		for i in range(2, n, 3):
 			var k := float(i) / n
-			draw_circle(_preview[i], 3.4 * (1.0 - k * 0.35), Color(ICE, 1.0 - k * 0.55))
+			if pix:
+				if i % 6 == 2:
+					draw_rect(Rect2(Art.snap(_preview[i]) - Vector2(q, q), Vector2(q, q) * 2.0), ICE if k < 0.8 else Color(ICE, 0.6))
+			else:
+				draw_circle(_preview[i], 3.4 * (1.0 - k * 0.35), Color(ICE, 1.0 - k * 0.55))
 		if n > 0:
-			draw_arc(_preview[n - 1], d.radius, 0.0, TAU, 40, Color(ICE, 0.8), 2.0, true)
+			if pix:
+				for j in 20:
+					draw_rect(Rect2(Art.snap(_preview[n - 1] + Vector2.from_angle(j * TAU / 20.0) * d.radius), Vector2(q, q)), Color(ICE, 0.7))
+			else:
+				draw_arc(_preview[n - 1], d.radius, 0.0, TAU, 40, Color(ICE, 0.8), 2.0, true)
 	# Drag sweep along the orbit and the power bar.
 	if absf(power) > 0.01:
 		var sweep := power * FULL_SWEEP
 		var from := _drag_start if _dragging else angle
-		draw_arc(Arena.CENTER, Arena.ORBIT_RADIUS, from, from + sweep, 32, Color(RED, 0.9), 4.0, true)
-		var bar := Rect2(held + Vector2(-50, -d.radius - 30), Vector2(100, 10))
+		if pix:
+			var steps := int(absf(sweep) * Arena.ORBIT_RADIUS / q / 2.0)
+			for j in steps + 1:
+				var a := from + sweep * j / maxf(steps, 1)
+				draw_rect(Rect2(Art.snap(Arena.CENTER + Vector2.from_angle(a) * Arena.ORBIT_RADIUS) - Vector2(q, q), Vector2(q, q) * 2.0), RED)
+		else:
+			draw_arc(Arena.CENTER, Arena.ORBIT_RADIUS, from, from + sweep, 32, Color(RED, 0.9), 4.0, true)
+		var bar := Rect2(Art.snap(held + Vector2(-51, -d.radius - 30)), Vector2(102, 12))
 		draw_rect(bar, Color(0.031, 0.047, 0.118, 0.8))
-		draw_rect(Rect2(bar.position, Vector2(100 * absf(power), 10)), RED)
+		draw_rect(Rect2(bar.position, Vector2(102 * absf(power), 12)), RED)
 	# Faint band showing where the pointer aims (desktop hover).
-	draw_arc(Arena.CENTER, Arena.ORBIT_RADIUS, 0.0, TAU, 128, Color(ICE, 0.025), AIM_BAND * 2.0, true)
-	# The held body with a red selection ring.
-	var c := d.color
-	if not _ready_to_throw:
-		c.a = 0.35
-	draw_arc(held, d.radius + 8, 0.0, TAU, 40, Color(RED, 0.85 if _ready_to_throw else 0.3), 2.5, true)
-	draw_circle(held, d.radius, c)
+	if not pix:
+		draw_arc(Arena.CENTER, Arena.ORBIT_RADIUS, 0.0, TAU, 128, Color(ICE, 0.025), AIM_BAND * 2.0, true)
+	# Selection mark around the held body (the body itself is HeldView).
+	var on := Color(RED, 0.85 if _ready_to_throw else 0.3)
+	if pix:
+		for k in 4:
+			var p := Art.snap(held + Vector2.from_angle(PI / 4.0 + k * PI / 2.0) * (d.radius + 12.0))
+			draw_rect(Rect2(p - Vector2(q, q), Vector2(q, q) * 3.0), on)
+	else:
+		draw_arc(held, d.radius + 8, 0.0, TAU, 40, on, 2.5, true)

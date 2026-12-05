@@ -1,5 +1,5 @@
 extends Control
-## Volumes, language, performance mode, fullscreen (desktop), debug tools and
+## Volumes, language, art style (Nebula or Pixel), performance mode, fullscreen (desktop), debug tools and
 ## clearing the highscores. Opened from the main menu as its own screen, or on
 ## top of the pause menu, in which case Back just closes it.
 
@@ -17,6 +17,9 @@ func _ready() -> void:
 	%Ui.value_changed.connect(func(v): Settings.set_volume("ui", v / 100.0))
 	%LangEN.pressed.connect(func(): _set_language("en_US"))
 	%LangPT.pressed.connect(func(): _set_language("pt_BR"))
+	%ArtNebula.pressed.connect(func(): _set_art(Art.NEBULA))
+	%ArtPixel.pressed.connect(func(): _set_art(Art.PIXEL))
+	_refresh_art()
 	%Performance.button_pressed = Settings.performance_mode
 	%Performance.toggled.connect(Settings.set_performance_mode)
 	%Fullscreen.visible = not SiteBridge.is_web()
@@ -44,6 +47,17 @@ func _set_language(locale: String) -> void:
 func _refresh_language() -> void:
 	%LangEN.button_pressed = Settings.language == "en_US"
 	%LangPT.button_pressed = Settings.language == "pt_BR"
+
+
+## Switches the whole game's look at once; it is saved with the settings.
+func _set_art(style: String) -> void:
+	Art.set_style(style)
+	_refresh_art()
+
+
+func _refresh_art() -> void:
+	%ArtNebula.button_pressed = Art.style() == Art.NEBULA
+	%ArtPixel.button_pressed = Art.style() == Art.PIXEL
 
 
 func _ask_clear() -> void:

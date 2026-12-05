@@ -6,6 +6,7 @@ signal debug_pressed
 
 var ladder: PlanetLadder
 var _next := -1
+var _next_view := BodyView.new()
 
 @onready var _score: Label = %Score
 @onready var _best: Label = %Best
@@ -18,6 +19,9 @@ func _ready() -> void:
 	%DebugButton.pressed.connect(debug_pressed.emit)
 	%DebugButton.visible = Settings.debug_tools
 	_preview.draw.connect(_draw_preview)
+	_next_view.visible = false
+	_preview.add_child(_next_view)
+	Art.changed.connect(_preview.queue_redraw)
 	_combo.modulate.a = 0.0
 
 
@@ -34,6 +38,7 @@ func set_next(tier_index: int) -> void:
 	_preview.queue_redraw()
 
 
+
 func show_combo(step: int) -> void:
 	_combo.text = tr("COMBO") % step
 	_combo.modulate.a = 1.0
@@ -45,13 +50,21 @@ func show_combo(step: int) -> void:
 func _draw_preview() -> void:
 	var c := _preview.size / 2.0
 	var r := minf(c.x, c.y)
-	_preview.draw_circle(c, r, Color(0.031, 0.047, 0.118, 0.66))
-	_preview.draw_arc(c, r - 1.0, 0.0, TAU, 48, Color(0.561, 0.827, 1.0, 0.35), 2.0, true)
-	if ladder and _next >= 0:
+	if Art.is_pixel():
+		var q := Art.PIXEL_SIZE
+		var box := Rect2(c - Vector2(r, r), Vector2(r, r) * 2.0)
+		_preview.draw_rect(box, Color("#8fd3ff"))
+		_preview.draw_rect(box.grow(-q), Color("#0c1530"))
+	else:
+		_preview.draw_circle(c, r, Color(0.031, 0.047, 0.118, 0.66))
+		_preview.draw_arc(c, r - 1.0, 0.0, TAU, 48, Color(0.561, 0.827, 1.0, 0.35), 2.0, true)
+	_next_view.visible = ladder != null and _next >= 0
+	if _next_view.visible:
 		var d := ladder.get_tier(_next)
 		# Scale so the largest droppable body fits the preview.
 		var biggest := 0.0
 		for t in ladder.tiers:
 			if t.drop_weight > 0.0:
 				biggest = maxf(biggest, t.radius)
-		_preview.draw_circle(c, d.radius * (r - 8.0) / biggest, d.color)
+		_next_view.setup(d, d.radius * (r - 10.0) / biggest)
+		_next_view.at = c

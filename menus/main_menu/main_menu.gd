@@ -5,9 +5,15 @@ extends Control
 const GAME := "res://game/game.tscn"
 const SETTINGS := "res://menus/settings/settings.tscn"
 const HIGHSCORES := "res://menus/highscores/highscores.tscn"
+const ORBIT := preload("res://menus/main_menu/menu_orbit.gd")
+
+var _orbit := Node2D.new()
 
 
 func _ready() -> void:
+	_orbit.set_script(ORBIT)
+	add_child(_orbit)
+	move_child(_orbit, 1)
 	%Play.pressed.connect(func(): Router.go(GAME))
 	%Settings.pressed.connect(func(): Router.go(SETTINGS))
 	%Highscores.pressed.connect(func(): Router.go(HIGHSCORES))
@@ -17,6 +23,12 @@ func _ready() -> void:
 	%LangPT.pressed.connect(func(): _set_language("pt_BR"))
 	_refresh()
 	%Play.grab_focus()
+
+
+## The orbit decoration sits in the gap between the title and the buttons.
+func _process(_delta: float) -> void:
+	var gap: Control = %Gap
+	_orbit.position = gap.global_position + gap.size / 2.0
 
 
 func _set_language(locale: String) -> void:

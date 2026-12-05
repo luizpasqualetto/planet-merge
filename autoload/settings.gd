@@ -16,6 +16,8 @@ var last_name := ""
 var fullscreen := false
 ## Shows the DBG button in game. F3 opens the debug panel either way.
 var debug_tools := false
+## "nebula" or "pixel"; see the Art autoload.
+var art_style := "nebula"
 
 
 func _ready() -> void:
@@ -30,6 +32,7 @@ func _ready() -> void:
 		last_name = cfg.get_value("general", "last_name", "")
 		fullscreen = cfg.get_value("general", "fullscreen", false)
 		debug_tools = cfg.get_value("general", "debug_tools", false)
+		art_style = cfg.get_value("general", "art_style", "nebula")
 	else:
 		performance_mode = SiteBridge.prefers_reduced_motion()
 	if language == "":
@@ -54,6 +57,11 @@ func set_language(locale: String) -> void:
 		return
 	language = locale
 	TranslationServer.set_locale(locale)
+	save()
+
+
+func set_art_style(s: String) -> void:
+	art_style = s
 	save()
 
 
@@ -102,5 +110,6 @@ func save() -> void:
 	cfg.set_value("general", "last_name", last_name)
 	cfg.set_value("general", "fullscreen", fullscreen)
 	cfg.set_value("general", "debug_tools", debug_tools)
+	cfg.set_value("general", "art_style", art_style)
 	cfg.save(PATH)
 	changed.emit()

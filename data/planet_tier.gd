@@ -15,7 +15,20 @@ extends Resource
 @export_range(0.0, 100.0) var drop_weight: float = 0.0
 ## Grey-box colour, also used to tint merge sparks and score popups.
 @export var color: Color = Color.WHITE
-## Unlit surface art (512 x 512). Left empty, the body is drawn as a circle.
-@export var surface: Texture2D
 ## Stars (tiers 10 and 11) glow instead of getting the planet shade.
 @export var is_star: bool = false
+
+@export_group("Look")
+## Which surface the body shader paints (see res://art/shaders/body.gdshader):
+## 0 asteroid, 1 moon, 2 rocky, 3 desert, 4 lava, 5 ice, 6 ocean, 7 toxic,
+## 8 gas giant, 9 and 10 stars.
+@export_range(0, 10) var look: int = 0
+## Main surface colour. For lava this is the crust; the glow uses the other two.
+@export var base_color: Color = Color.GRAY
+## Shadows, lowlands, bands and the lava glow.
+@export var dark_color: Color = Color.DIM_GRAY
+## Highlights, crater rims, clouds and the hottest lava.
+@export var light_color: Color = Color.LIGHT_GRAY
+## Haze around the limb. Leave black for none.
+@export var atmosphere: Color = Color.BLACK
+@export var has_ring: bool = false

@@ -19,6 +19,7 @@ func _ready() -> void:
 	await _test_debug_panel()
 	_test_highscores()
 	await _test_menus_load()
+	await _test_art_style_switch()
 	print("RESULT: ", "FAIL (%d)" % failures if failures else "ALL PASSED")
 	get_tree().quit(1 if failures else 0)
 
@@ -241,3 +242,27 @@ func _test_menus_load() -> void:
 		_check(scene.is_inside_tree(), "%s opens" % path.get_file())
 		scene.queue_free()
 		await get_tree().process_frame
+
+
+func _test_art_style_switch() -> void:
+	var before := Settings.art_style
+	var g := await _new_game()
+	g._spawn_planet(4, C + Vector2(0, -140))
+	await get_tree().process_frame
+	var view: BodyView = _planets(g)[0].get_node("View")
+	var m := view.material as ShaderMaterial
+	_check(m.get_shader_parameter("look") == 4 and m.get_shader_parameter("is_star") == false, "bodies get their tier's look in the body shader")
+	Art.set_style(Art.PIXEL)
+	_check(m.get_shader_parameter("style") == 1, "switching to Pixel restyles bodies already in play")
+	_check(get_tree().root.theme == Art.THEMES[Art.PIXEL], "Pixel switches the UI theme")
+	var hole: HoleView = g.get_node("Arena/HoleView")
+	_check((hole.material as ShaderMaterial).get_shader_parameter("style") == 1, "Pixel restyles the black hole")
+	_planets(g)[0].rotation = 1.0
+	await get_tree().process_frame
+	_check(is_zero_approx(view.global_rotation) and is_equal_approx(m.get_shader_parameter("roll"), 1.0), "the surface rolls with the body while the light stays put")
+	_check(is_equal_approx(fmod(view.global_position.x, Art.PIXEL_SIZE), 0.0), "Pixel bodies sit on the art-pixel grid")
+	Art.set_style(Art.NEBULA)
+	_check(m.get_shader_parameter("style") == 0 and get_tree().root.theme == Art.THEMES[Art.NEBULA], "switching back to Nebula restores both")
+	Settings.set_art_style(before)
+	await _free(g)
+

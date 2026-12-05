@@ -39,6 +39,9 @@ SETTINGS_MUSIC,Music,Música
 SETTINGS_SFX,Sound effects,Efeitos sonoros
 SETTINGS_UI,Interface sounds,Sons da interface
 SETTINGS_LANGUAGE,Language,Idioma
+SETTINGS_ART,Art style,Estilo visual
+ART_NEBULA,Nebula,Nebulosa
+ART_PIXEL,Pixel,Pixel
 SETTINGS_PERFORMANCE,Performance mode,Modo desempenho
 SETTINGS_FULLSCREEN,Fullscreen,Tela cheia
 SETTINGS_DEBUG,Debug tools,Ferramentas de depuração

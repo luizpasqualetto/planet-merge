@@ -20,6 +20,13 @@ the curve, Space or Enter throws, Esc or P pauses.
 
 The run ends when a settled body sticks out past the danger ring for 2 seconds.
 
+**Art styles.** Two looks, switched live in Settings → Art style: **Nebula**
+(soft lighting, atmosphere and clouds; the default) and **Pixel** (dithered
+pixel art with pixel fonts). Every body, the black hole and the backdrop are
+drawn by shaders in `art/shaders/`; each tier's colours and surface type live
+in `data/planet_ladder.tres` (regenerate with `tools/make_ladder.gd`). Pixel
+fonts are Pixelify Sans and Press Start 2P (SIL OFL, licences in `assets/fonts/`).
+
 **Debug tools.** Press **F3** in a run, or turn on Settings → Debug tools and tap
 **DBG** in the HUD. Pick a tier to hold (every throw uses it), spawn one at the
 centre, clear the pile, and tune gravity, flight/settled drag, hole spin and max
@@ -34,6 +41,7 @@ and use **Run in Browser** at the top right.
 
 | Folder | What's in it |
 | --- | --- |
+| `art/` | Art autoload (style switch), body/black hole views and shaders |
 | `autoload/` | Settings, Highscores, Audio, Router, SiteBridge, Tuning |
 | `data/` | `planet_ladder.tres` (the 11 tiers: radius, points, drop chance, colour) and `ui_theme.tres` |
 | `game/` | The play screen and one folder per scene (arena, thrower, planet, danger ring, HUD, pause, game over, effects) |

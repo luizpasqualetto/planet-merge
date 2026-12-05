@@ -26,6 +26,7 @@ Audio="*res://autoload/audio.gd"
 Router="*res://autoload/router.gd"
 SiteBridge="*res://autoload/site_bridge.gd"
 Tuning="*res://autoload/tuning.gd"
+Art="*res://art/art.gd"
 
 [display]
 

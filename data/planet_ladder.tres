@@ -9,6 +9,9 @@ name_key = "TIER_ASTEROID"
 radius = 12.0
 drop_weight = 30.0
 color = Color(0.5411765, 0.49803922, 0.4627451, 1)
+base_color = Color(0.5411765, 0.49803922, 0.4627451, 1)
+dark_color = Color(0.35686275, 0.32156864, 0.29411766, 1)
+light_color = Color(0.7019608, 0.65882355, 0.61960787, 1)
 
 [sub_resource type="Resource" id="Resource_g5o4q"]
 script = ExtResource("2_60qn8")
@@ -17,6 +20,10 @@ name_key = "TIER_MOON"
 points = 3
 drop_weight = 25.0
 color = Color(0.7254902, 0.7254902, 0.7607843, 1)
+look = 1
+base_color = Color(0.7254902, 0.7254902, 0.7607843, 1)
+dark_color = Color(0.49019608, 0.49019608, 0.53333336, 1)
+light_color = Color(0.8862745, 0.8862745, 0.91764706, 1)
 
 [sub_resource type="Resource" id="Resource_ejkk1"]
 script = ExtResource("2_60qn8")
@@ -26,6 +33,11 @@ radius = 22.0
 points = 6
 drop_weight = 20.0
 color = Color(0.627451, 0.38039216, 0.2901961, 1)
+look = 2
+base_color = Color(0.627451, 0.38039216, 0.2901961, 1)
+dark_color = Color(0.43137255, 0.22745098, 0.16862746, 1)
+light_color = Color(0.8509804, 0.6039216, 0.49411765, 1)
+atmosphere = Color(1, 0.6039216, 0.4627451, 1)
 
 [sub_resource type="Resource" id="Resource_7pruj"]
 script = ExtResource("2_60qn8")
@@ -35,6 +47,11 @@ radius = 28.0
 points = 10
 drop_weight = 15.0
 color = Color(0.84705883, 0.6901961, 0.47843137, 1)
+look = 3
+base_color = Color(0.84705883, 0.6901961, 0.47843137, 1)
+dark_color = Color(0.65882355, 0.48235294, 0.28235295, 1)
+light_color = Color(0.9411765, 0.8392157, 0.65882355, 1)
+atmosphere = Color(1, 0.8117647, 0.5411765, 1)
 
 [sub_resource type="Resource" id="Resource_pb67h"]
 script = ExtResource("2_60qn8")
@@ -44,6 +61,11 @@ radius = 36.0
 points = 15
 drop_weight = 10.0
 color = Color(1, 0.47843137, 0.101960786, 1)
+look = 4
+base_color = Color(0.22745098, 0.101960786, 0.07058824, 1)
+dark_color = Color(1, 0.41568628, 0.101960786, 1)
+light_color = Color(1, 0.8235294, 0.47843137, 1)
+atmosphere = Color(1, 0.41568628, 0.101960786, 1)
 
 [sub_resource type="Resource" id="Resource_alusd"]
 script = ExtResource("2_60qn8")
@@ -52,6 +74,11 @@ name_key = "TIER_ICE"
 radius = 44.0
 points = 21
 color = Color(0.8745098, 0.9529412, 1, 1)
+look = 5
+base_color = Color(0.9019608, 0.9647059, 1, 1)
+dark_color = Color(0.56078434, 0.7490196, 0.8784314, 1)
+light_color = Color(1, 1, 1, 1)
+atmosphere = Color(0.7490196, 0.9137255, 1, 1)
 
 [sub_resource type="Resource" id="Resource_jwhiy"]
 script = ExtResource("2_60qn8")
@@ -60,6 +87,11 @@ name_key = "TIER_OCEAN"
 radius = 52.0
 points = 28
 color = Color(0.12156863, 0.37254903, 0.65882355, 1)
+look = 6
+base_color = Color(0.12156863, 0.37254903, 0.65882355, 1)
+dark_color = Color(0.23921569, 0.5411765, 0.2901961, 1)
+light_color = Color(1, 1, 1, 1)
+atmosphere = Color(0.49803922, 0.76862746, 1, 1)
 
 [sub_resource type="Resource" id="Resource_p7nla"]
 script = ExtResource("2_60qn8")
@@ -68,6 +100,11 @@ name_key = "TIER_TOXIC"
 radius = 62.0
 points = 36
 color = Color(0.72156864, 0.7882353, 0.3529412, 1)
+look = 7
+base_color = Color(0.72156864, 0.7882353, 0.3529412, 1)
+dark_color = Color(0.43529412, 0.49803922, 0.14901961, 1)
+light_color = Color(0.9098039, 0.9490196, 0.65882355, 1)
+atmosphere = Color(0.83137256, 0.9411765, 0.47843137, 1)
 
 [sub_resource type="Resource" id="Resource_umkhx"]
 script = ExtResource("2_60qn8")
@@ -76,6 +113,12 @@ name_key = "TIER_GAS"
 radius = 74.0
 points = 45
 color = Color(0.8509804, 0.7019608, 0.54901963, 1)
+look = 8
+base_color = Color(0.8509804, 0.7019608, 0.54901963, 1)
+dark_color = Color(0.6039216, 0.39215687, 0.2509804, 1)
+light_color = Color(0.9607843, 0.8862745, 0.78431374, 1)
+atmosphere = Color(0.9411765, 0.8156863, 0.65882355, 1)
+has_ring = true
 
 [sub_resource type="Resource" id="Resource_00ny2"]
 script = ExtResource("2_60qn8")
@@ -85,6 +128,10 @@ radius = 88.0
 points = 55
 color = Color(1, 0.4509804, 0.33333334, 1)
 is_star = true
+look = 9
+base_color = Color(1, 0.4509804, 0.33333334, 1)
+dark_color = Color(0.72156864, 0.1882353, 0.101960786, 1)
+light_color = Color(1, 0.8156863, 0.627451, 1)
 
 [sub_resource type="Resource" id="Resource_qnegr"]
 script = ExtResource("2_60qn8")
@@ -94,6 +141,10 @@ radius = 102.0
 points = 66
 color = Color(1, 0.8392157, 0.54901963, 1)
 is_star = true
+look = 10
+base_color = Color(1, 0.8392157, 0.54901963, 1)
+dark_color = Color(1, 0.5411765, 0.16470589, 1)
+light_color = Color(1, 0.9843137, 0.9098039, 1)
 
 [resource]
 script = ExtResource("1_fyjb6")
