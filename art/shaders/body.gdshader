@@ -40,7 +40,8 @@ vec3 surface(vec3 q, float t, bool hard, out vec3 emit, out float spec, out floa
 	spec = 0.0;
 	cloud = 0.0;
 	vec3 s = q + vec3(seed);
-	int oct = hard ? 4 : 5;
+	// Performance mode trades fine surface detail for speed.
+	int oct = detail < 0.5 ? 3 : (hard ? 4 : 5);
 	if (look <= 1) {
 		float f = fbm(s * 3.0, oct);
 		vec3 a = mix(dark_color, base_color, ss(0.32, 0.68, f, hard));
@@ -88,7 +89,9 @@ vec3 surface(vec3 q, float t, bool hard, out vec3 emit, out float spec, out floa
 		vec3 a = mix(mix(water, ground, land), vec3(0.96), ss(0.84, 0.9, abs(q.y), hard));
 		spec = (1.0 - land) * 0.7;
 		vec3 cq = rot_y(q, t * 0.06) + vec3(seed + 11.0);
-		cloud = ss(0.52, 0.7, fbm(cq * 3.0 + vec3(0.0, q.y * 2.0, 0.0), oct), hard) * detail;
+		if (detail > 0.5) {
+			cloud = ss(0.52, 0.7, fbm(cq * 3.0 + vec3(0.0, q.y * 2.0, 0.0), oct), hard);
+		}
 		return a;
 	}
 	if (look <= 8) {
@@ -153,13 +156,16 @@ void fragment() {
 		vec3 gc = atmosphere;
 		float ga = 0.0;
 		if (is_star) {
-			float an = atan(p.y, p.x);
-			float rays = fbm(vec3(cos(an) * 3.0, sin(an) * 3.0, t * 0.15), 4);
 			if (pix) {
 				ga = step(bayer4(grid), exp(-x * 3.0) * 0.9) * 0.9;
 				gc = x < 0.2 ? light_color : base_color;
 			} else {
-				ga = exp(-x * 3.0) * 0.75 + rays * exp(-x * 1.8) * 0.45 * detail;
+				ga = exp(-x * 3.0) * 0.75;
+				if (detail > 0.5) {
+					float an = atan(p.y, p.x);
+					float rays = fbm(vec3(cos(an) * 3.0, sin(an) * 3.0, t * 0.15), 4);
+					ga += rays * exp(-x * 1.8) * 0.45;
+				}
 				gc = mix(base_color, light_color, exp(-x * 4.0));
 			}
 		} else if (!pix && length(atmosphere) > 0.0) {

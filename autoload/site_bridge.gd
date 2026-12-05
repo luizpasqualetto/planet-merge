@@ -30,6 +30,14 @@ func prefers_reduced_motion() -> bool:
 	return mq != null and bool(mq.matches)
 
 
+func set_site_language(code: String) -> void:
+	if not is_web():
+		return
+	var storage = JavaScriptBridge.get_interface("localStorage")
+	if storage != null:
+		storage.setItem(LANG_KEY, code)
+
+
 ## On the web a game can't close its tab, so Exit returns to the portfolio.
 func exit_game() -> void:
 	if is_web():

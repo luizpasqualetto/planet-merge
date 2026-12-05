@@ -6,11 +6,16 @@ signal changed
 
 const PATH := "user://settings.cfg"
 const LOCALES := ["en_US", "pt_BR"]
+## Game locale -> the portfolio's localStorage "lang" value.
+const SITE_CODES := {"en_US": "en", "pt_BR": "pt"}
 
 var music_volume := 0.6
 var sfx_volume := 0.8
 var ui_volume := 0.5
 var language := ""
+## The portfolio's language ("en"/"pt") the last time the game looked, so a
+## change made on the site wins over the language saved here.
+var site_language_seen := ""
 var performance_mode := false
 var last_name := ""
 var fullscreen := false
@@ -28,6 +33,7 @@ func _ready() -> void:
 		sfx_volume = cfg.get_value("audio", "sfx", sfx_volume)
 		ui_volume = cfg.get_value("audio", "ui", ui_volume)
 		language = cfg.get_value("general", "language", "")
+		site_language_seen = cfg.get_value("general", "site_language_seen", "")
 		performance_mode = cfg.get_value("general", "performance_mode", false)
 		last_name = cfg.get_value("general", "last_name", "")
 		fullscreen = cfg.get_value("general", "fullscreen", false)
@@ -35,6 +41,13 @@ func _ready() -> void:
 		art_style = cfg.get_value("general", "art_style", "nebula")
 	else:
 		performance_mode = SiteBridge.prefers_reduced_motion()
+	var site := SiteBridge.site_language()
+	if site in SITE_CODES.values() and site != site_language_seen:
+		# The visitor picked a language on the portfolio since the last run.
+		language = SITE_CODES.find_key(site)
+		site_language_seen = site
+		if loaded:
+			save()
 	if language == "":
 		language = _detect_language()
 	TranslationServer.set_locale(language)
@@ -57,6 +70,9 @@ func set_language(locale: String) -> void:
 		return
 	language = locale
 	TranslationServer.set_locale(locale)
+	# Keep the portfolio in step, so going back to the site shows the same language.
+	site_language_seen = SITE_CODES[locale]
+	SiteBridge.set_site_language(site_language_seen)
 	save()
 
 
@@ -106,6 +122,7 @@ func save() -> void:
 	cfg.set_value("audio", "sfx", sfx_volume)
 	cfg.set_value("audio", "ui", ui_volume)
 	cfg.set_value("general", "language", language)
+	cfg.set_value("general", "site_language_seen", site_language_seen)
 	cfg.set_value("general", "performance_mode", performance_mode)
 	cfg.set_value("general", "last_name", last_name)
 	cfg.set_value("general", "fullscreen", fullscreen)
