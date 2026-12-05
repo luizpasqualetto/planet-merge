@@ -1,28 +1,26 @@
-extends Node2D
-## Twinkling stars behind everything. Replaced by a shader in the art pass.
+extends Sprite2D
+## Deep-space backdrop behind everything: nebula haze and stars from
+## res://art/shaders/backdrop.gdshader, in the current art style.
 
-const COUNT := 160
-
-var _stars: Array = []
+const SHADER := preload("res://art/shaders/backdrop.gdshader")
+const SIZE := Vector2(720, 1280)
 
 
 func _ready() -> void:
-	var rng := RandomNumberGenerator.new()
-	rng.seed = 5
-	for i in COUNT:
-		_stars.append([Vector2(rng.randf() * 720.0, rng.randf() * 1280.0),
-				rng.randf_range(0.6, 2.0), rng.randf_range(0.25, 0.9), rng.randf() * TAU])
+	var img := Image.create(8, 8, false, Image.FORMAT_RGBA8)
+	img.fill(Color.WHITE)
+	texture = ImageTexture.create_from_image(img)
+	centered = false
+	scale = SIZE / 8.0
+	material = ShaderMaterial.new()
+	(material as ShaderMaterial).shader = SHADER
+	(material as ShaderMaterial).set_shader_parameter("size", SIZE)
+	(material as ShaderMaterial).set_shader_parameter("pixel_size", Art.PIXEL_SIZE)
+	Art.changed.connect(_apply_style)
+	_apply_style()
 
 
-func _process(_delta: float) -> void:
-	if not Settings.performance_mode:
-		queue_redraw()
-
-
-func _draw() -> void:
-	var t := Time.get_ticks_msec() / 1000.0
-	for s in _stars:
-		var a: float = s[2]
-		if not Settings.performance_mode:
-			a *= 0.7 + 0.3 * sin(t * 1.5 + s[3])
-		draw_rect(Rect2(s[0], Vector2(s[1], s[1])), Color(0.875, 0.9, 1.0, a))
+func _apply_style() -> void:
+	var m := material as ShaderMaterial
+	m.set_shader_parameter("style", Art.style_index())
+	m.set_shader_parameter("detail", Art.detail())

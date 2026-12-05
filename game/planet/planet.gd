@@ -14,8 +14,7 @@ var dropped_at := 0.0
 ## anything. Settled bodies get some damping so the pile calms down.
 var settled := false
 
-@onready var _surface: Sprite2D = $Surface
-@onready var _shade: Sprite2D = $Shade
+@onready var _view: BodyView = $View
 
 
 func setup(t: int, d: PlanetTier) -> void:
@@ -25,13 +24,9 @@ func setup(t: int, d: PlanetTier) -> void:
 	shape.radius = d.radius
 	$CollisionShape2D.shape = shape
 	mass = 1.0 + tier * 0.6
-	if d.surface:
-		var s := d.radius * 2.0 / d.surface.get_width()
-		$Surface.texture = d.surface
-		$Surface.scale = Vector2(s, s)
-		$Shade.scale = Vector2(s, s)
-	$Shade.visible = d.surface != null and not d.is_star
-	queue_redraw()
+	var view: BodyView = $View
+	view.hole_center = Arena.CENTER
+	view.setup(d)
 
 
 func _ready() -> void:
@@ -48,13 +43,6 @@ func apply_tuning() -> void:
 	linear_damp = Tuning.settled_damp if settled else Tuning.flight_damp
 
 
-func _process(_delta: float) -> void:
-	# The shade never turns, so light always comes from the same side.
-	_shade.global_rotation = 0.0
-	if Settings.performance_mode:
-		_surface.global_rotation = 0.0
-
-
 func _on_body_entered(other: Node) -> void:
 	if not settled:
 		settled = true
@@ -67,13 +55,3 @@ func _check_twin(other: Node) -> void:
 		# Both bodies see the contact; only the lower id reports it, so it merges once.
 		if get_instance_id() < other.get_instance_id():
 			touched_twin.emit(self, other)
-
-
-func _draw() -> void:
-	# Grey-box look until the art pass: a flat disc with a darker spot so rolling shows.
-	if data == null or data.surface != null:
-		return
-	var r := data.radius
-	draw_circle(Vector2.ZERO, r, data.color)
-	draw_circle(Vector2(r * 0.4, -r * 0.25), r * 0.2, data.color.darkened(0.25))
-	draw_arc(Vector2.ZERO, r - 1.0, 0.0, TAU, 48, data.color.lightened(0.35), 2.0, true)

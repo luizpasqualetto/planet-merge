@@ -47,4 +47,11 @@ func _draw() -> void:
 	if _timer.is_stopped():
 		return
 	var pulse := 0.5 + 0.5 * sin(Time.get_ticks_msec() / 1000.0 * 10.0)
+	if Art.is_pixel():
+		var q := Art.PIXEL_SIZE
+		var col := RED if pulse > 0.5 else Color("#ff4a4a")
+		for i in 96:
+			var p := Art.snap(Arena.CENTER + Vector2.from_angle(i * TAU / 96.0) * Arena.DANGER_RADIUS)
+			draw_rect(Rect2(p - Vector2(q, q), Vector2(q, q) * 2.0), col)
+		return
 	draw_arc(Arena.CENTER, Arena.DANGER_RADIUS, 0.0, TAU, 128, Color(RED, 0.5 + 0.5 * pulse), 4.0, true)

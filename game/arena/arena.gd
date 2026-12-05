@@ -10,8 +10,6 @@ const DANGER_RADIUS := 263.0
 
 const ICE := Color(0.561, 0.827, 1.0)
 
-var _t := 0.0
-
 @onready var _hole: StaticBody2D = $Hole
 @onready var _gravity: Area2D = $Gravity
 
@@ -27,6 +25,12 @@ func _ready() -> void:
 	_gravity.gravity_point = true
 	_gravity.gravity_point_center = Vector2.ZERO
 	_gravity.gravity_point_unit_distance = 0.0
+	var view := HoleView.new()
+	view.name = "HoleView"
+	view.position = CENTER
+	view.radius = HOLE_RADIUS * 0.94
+	add_child(view)
+	Art.changed.connect(queue_redraw)
 
 
 ## Gravity and hole spin come from Tuning, so the debug panel can change them.
@@ -36,31 +40,27 @@ func _apply_tuning() -> void:
 	_hole.constant_angular_velocity = Tuning.hole_spin
 
 
-func _process(delta: float) -> void:
-	if not Settings.performance_mode:
-		_t += delta
-		queue_redraw()
-
-
 func _draw() -> void:
 	var c := CENTER
+	if Art.is_pixel():
+		# Orbit as alternating art pixels, danger ring as faint dashes.
+		var q := Art.PIXEL_SIZE
+		for i in 120:
+			var p := Art.snap(c + Vector2.from_angle(i * TAU / 120.0) * ORBIT_RADIUS)
+			draw_rect(Rect2(p, Vector2(q, q)), ICE if i % 2 == 0 else Color(ICE, 0.25))
+		for i in 64:
+			if i % 2 == 0:
+				var p := Art.snap(c + Vector2.from_angle(i * TAU / 64.0) * DANGER_RADIUS)
+				draw_rect(Rect2(p, Vector2(q * 2.0, q)), Color(0.8, 0.11, 0.11, 0.8))
+		return
 	# Outer orbit: dotted ring with ticks every 15 degrees.
 	var dot := Color(ICE, 0.35)
 	for i in 120:
-		var a := i * TAU / 120.0
-		draw_circle(c + Vector2.from_angle(a) * ORBIT_RADIUS, 1.4, dot)
+		draw_circle(c + Vector2.from_angle(i * TAU / 120.0) * ORBIT_RADIUS, 1.4, dot)
 	for i in 24:
-		var a := i * TAU / 24.0
-		var d := Vector2.from_angle(a)
+		var d := Vector2.from_angle(i * TAU / 24.0)
 		draw_line(c + d * (ORBIT_RADIUS - 6), c + d * (ORBIT_RADIUS + 6), Color(ICE, 0.25), 1.5)
-	draw_arc(c, DANGER_RADIUS, 0.0, TAU, 128, Color(ICE, 0.18), 2.0, true)
-	# Accretion glow and swirl.
-	for i in 6:
-		var rr := HOLE_RADIUS * (3.2 - i * 0.35)
-		draw_circle(c, rr, Color(1.0, 0.45, 0.1, 0.035 + i * 0.012))
-	for i in 3:
-		var rr := HOLE_RADIUS * (1.25 + i * 0.28)
-		var a0 := _t * (1.6 - i * 0.4) + i * 2.1
-		draw_arc(c, rr, a0, a0 + PI * 1.2, 40, Color(1.0, 0.62 - i * 0.12, 0.2, 0.45 - i * 0.1), 4.0 - i, true)
-	draw_arc(c, HOLE_RADIUS * 1.04, 0.0, TAU, 64, Color(1.0, 0.89, 0.67, 0.85), 2.2, true)
-	draw_circle(c, HOLE_RADIUS, Color.BLACK)
+	# Danger ring: faint red dashes.
+	for i in 48:
+		var a := i * TAU / 48.0
+		draw_arc(c, DANGER_RADIUS, a, a + TAU / 48.0 * 0.55, 6, Color(0.8, 0.11, 0.11, 0.3), 2.0, true)

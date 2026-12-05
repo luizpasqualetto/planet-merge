@@ -93,6 +93,27 @@ layout_mode = 2
 toggle_mode = true
 text = "PT"
 
+[node name="ArtRow" type="HBoxContainer" parent="Panel/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="ArtLabel" type="Label" parent="Panel/VBox/ArtRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "SETTINGS_ART"
+
+[node name="ArtNebula" type="Button" parent="Panel/VBox/ArtRow"]
+unique_name_in_owner = true
+layout_mode = 2
+toggle_mode = true
+text = "ART_NEBULA"
+
+[node name="ArtPixel" type="Button" parent="Panel/VBox/ArtRow"]
+unique_name_in_owner = true
+layout_mode = 2
+toggle_mode = true
+text = "ART_PIXEL"
+
 [node name="Performance" type="CheckButton" parent="Panel/VBox"]
 unique_name_in_owner = true
 layout_mode = 2
