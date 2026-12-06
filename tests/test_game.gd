@@ -34,6 +34,28 @@ func _ready() -> void:
 	get_tree().quit(1 if failures else 0)
 
 
+## Buttons in `root` that a tap on their centre wouldn't reach, because a
+## Control drawn after them (so on top) catches the mouse there, or that stick
+## out of the 720x1280 screen.
+func _unreachable(root: Node) -> Array[String]:
+	var out: Array[String] = []
+	var screen := Rect2(0, 0, 720, 1280)
+	var order: Array[Node] = root.find_children("*", "Control", true, false)
+	for i in order.size():
+		var b := order[i] as BaseButton
+		if b == null or not b.is_visible_in_tree():
+			continue
+		var r: Rect2 = b.get_global_rect()
+		if not screen.encloses(r):
+			out.append("%s off screen %s" % [b.name, r])
+		for j in range(i + 1, order.size()):
+			var c := order[j] as Control
+			if c.is_visible_in_tree() and c.mouse_filter != Control.MOUSE_FILTER_IGNORE \
+					and not b.is_ancestor_of(c) and c.get_global_rect().has_point(r.get_center()):
+				out.append("%s covered by %s" % [b.name, c.name])
+	return out
+
+
 func _check(ok: bool, what: String) -> void:
 	print(("PASS  " if ok else "FAIL  ") + what)
 	if not ok:
@@ -676,9 +698,11 @@ func _test_no_overlaps() -> void:
 				await get_tree().process_frame
 				for o in _overlapping(scene):
 					menu_problems.append("%s/%s: %s" % [style, locale, o])
+				for o in _unreachable(scene):
+					menu_problems.append("%s/%s: %s" % [style, locale, o])
 				scene.queue_free()
 				await get_tree().process_frame
-		_check(menu_problems.is_empty(), "nothing overlaps in %s %s" % [path.get_file(), menu_problems])
+		_check(menu_problems.is_empty(), "nothing overlaps or blocks a button in %s %s" % [path.get_file(), menu_problems])
 	Settings.game_mode = saved[0]
 	Settings.debug_tools = saved[1]
 	Art.set_style(saved[2])

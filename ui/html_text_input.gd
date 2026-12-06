@@ -36,8 +36,8 @@ func attach(line: LineEdit) -> void:
 	var pixel := Art.is_pixel()
 	var styles := {
 		"position": "fixed", "z-index": "20", "box-sizing": "border-box", "margin": "0",
-		"padding": "0 12px", "outline": "none", "color": "#e9edff",
-		"background": "rgba(8, 12, 30, 0.96)", "border": "2px solid #8fd3ff",
+		"padding": "0 12px", "outline": "none", "color": "#eafcff",
+		"background": "rgba(7, 10, 24, 0.96)", "border": "2px solid #7fe9ff",
 		"border-radius": "0" if pixel else "10px",
 		"font-family": "ui-monospace, monospace" if pixel else "system-ui, -apple-system, sans-serif",
 		# 16px or more, or iOS zooms the page in when the field gets focus.

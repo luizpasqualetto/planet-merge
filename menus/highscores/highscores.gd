@@ -4,6 +4,8 @@ extends Control
 ## The #1 row is gold; the entry just added (Highscores.last_rank) glows red.
 
 const ROW_FONT := 24
+## Pixel fonts need a bigger size to read as well at phone scale.
+const ROW_FONT_PIXEL := 32
 const GOLD := Color("#ffcf8a")
 const INK := Color("#e9edff")
 const DIM := Color("#9aa3c7")
@@ -32,6 +34,7 @@ func _fill() -> void:
 	var list: GridContainer = %List
 	for c in list.get_children():
 		c.queue_free()
+	var pix := Art.is_pixel()
 	var entries := Highscores.entries(mode)
 	%Empty.visible = entries.is_empty()
 	for i in entries.size():
@@ -44,9 +47,12 @@ func _fill() -> void:
 			var l := Label.new()
 			l.text = cells[col]
 			l.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
-			l.add_theme_font_size_override("font_size", ROW_FONT)
+			l.add_theme_font_size_override("font_size", ROW_FONT_PIXEL if pix else ROW_FONT)
 			l.add_theme_color_override("font_color", DIM if col == 3 else color)
-			if fresh:
+			if fresh and pix:
+				# A soft outline smears pixel letters, so the new row turns red instead.
+				l.add_theme_color_override("font_color", Color("#ff8a8a"))
+			elif fresh:
 				l.add_theme_color_override("font_outline_color", Color(RED, 0.8))
 				l.add_theme_constant_override("outline_size", 8)
 			list.add_child(l)
