@@ -28,6 +28,10 @@ func _ready() -> void:
 	_apply_style()
 	_refresh()
 	%Play.grab_focus()
+	# Let the loading screen fade out once this screen has actually drawn.
+	await get_tree().process_frame
+	await get_tree().process_frame
+	SiteBridge.game_ready()
 
 
 ## Nebula shows the pre-rendered Holo Command title screen (black hole,

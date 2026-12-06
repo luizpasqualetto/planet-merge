@@ -63,6 +63,8 @@ jobs:
         run: |
           mkdir -p build/web
           $GODOT --headless --path . --export-release "Web" build/web/index.html
+          # The Holo Boot loading screen's backdrop (see web/shell.html).
+          cp web/loading_bg.webp build/web/
           test -s build/web/index.wasm && test -s build/web/index.pck
           ls -la build/web
 

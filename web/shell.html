@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8">
+		<meta name="viewport" content="width=device-width, user-scalable=no, initial-scale=1.0, viewport-fit=cover">
+		<meta name="theme-color" content="#04050c">
+		<title>$GODOT_PROJECT_NAME</title>
+		<link rel="preload" href="loading_bg.webp" as="image" type="image/webp">
+		<style>
+/* Planet Merge web shell: the "Holo Boot" loading screen. It shows the title
+   screen's own backdrop (loading_bg.webp, ~37 KB) with a segmented progress
+   bar and a short boot log, then fades onto the title screen, which uses the
+   same picture, once the game says it has drawn. Only CSS transitions and a blinking
+   cursor move, so it costs next to nothing while the engine downloads. */
+html, body, #canvas { margin: 0; padding: 0; border: 0; }
+body { color: #7fe9ff; background-color: #04050c; overflow: hidden; touch-action: none; }
+#canvas { display: block; }
+#canvas:focus { outline: none; }
+
+#boot {
+	position: absolute; inset: 0; z-index: 2; container-type: size;
+	background: #04050c; overflow: hidden; transition: opacity .6s ease;
+	font: 500 12px/1.5 ui-monospace, Menlo, Consolas, "Roboto Mono", monospace; letter-spacing: .12em;
+}
+#boot.gone { opacity: 0; pointer-events: none; }
+#boot .bg { position: absolute; inset: 0; background: #04050c url(loading_bg.webp) center / contain no-repeat; }
+#boot .scan { position: absolute; inset: 0; pointer-events: none; background: repeating-linear-gradient(0deg, rgba(0,0,0,.22) 0 1px, transparent 1px 3px); }
+#boot .panel { position: absolute; left: 50%; bottom: 9%; transform: translateX(-50%); width: min(78cqw, 44cqh); }
+#boot .segs { display: flex; gap: 3px; height: 9px; }
+#boot .segs i { flex: 1; background: rgba(127,233,255,.12); transition: background .2s, box-shadow .2s; }
+#boot .segs i.on { background: #7fe9ff; box-shadow: 0 0 6px #7fe9ff; }
+#boot .segs i.hot { background: #ff3b4e; box-shadow: 0 0 6px #ff3b4e; }
+#boot .row { display: flex; justify-content: space-between; margin-top: 8px; color: #eafcff; }
+#boot .log { margin-top: 10px; min-height: 4.5em; color: rgba(127,233,255,.8); white-space: pre-wrap; }
+#boot .log b { color: #5dff9a; font-weight: 500; }
+#boot .br { position: absolute; width: 14px; height: 14px; border: 2px solid #ff3b4e; }
+#boot .br.a { left: -8px; top: -10px; border-right: 0; border-bottom: 0; }
+#boot .br.b { right: -8px; bottom: -10px; border-left: 0; border-top: 0; }
+#boot .cursor { display: inline-block; width: .6em; height: 1em; background: #7fe9ff; vertical-align: -2px; animation: blink 1s steps(1) infinite; }
+#boot.error .segs i { background: rgba(255,59,78,.25); box-shadow: none; }
+#boot.error .log { color: #ffb3bb; }
+@keyframes blink { 50% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { #boot .cursor { animation: none; } #boot { transition: none; } }
+		</style>
+		$GODOT_HEAD_INCLUDE
+	</head>
+	<body>
+		<canvas id="canvas">
+			Your browser does not support the canvas tag.
+		</canvas>
+
+		<noscript>
+			Planet Merge needs JavaScript to run.
+		</noscript>
+
+		<div id="boot">
+			<div class="bg"></div><div class="scan"></div>
+			<div class="panel">
+				<span class="br a"></span><span class="br b"></span>
+				<div class="segs"></div>
+				<div class="row"><span id="boot-state"></span><span id="boot-pct">000%</span></div>
+				<div class="log" id="boot-log"></div>
+			</div>
+		</div>
+
+		<script src="$GODOT_URL"></script>
+		<script>
+const GODOT_CONFIG = $GODOT_CONFIG;
+const GODOT_THREADS_ENABLED = $GODOT_THREADS_ENABLED;
+const engine = new Engine(GODOT_CONFIG);
+
+(function () {
+	const boot = document.getElementById('boot');
+	const segBox = boot.querySelector('.segs');
+	const pctEl = document.getElementById('boot-pct');
+	const stateEl = document.getElementById('boot-state');
+	const logEl = document.getElementById('boot-log');
+	const SEGS = 24;
+	const HOT_FROM = 17;
+	for (let i = 0; i < SEGS; i++) {
+		segBox.appendChild(document.createElement('i'));
+	}
+	const segs = Array.from(segBox.children);
+
+	// Same language as the portfolio (localStorage "lang"), else the browser's.
+	let lang = 'en';
+	try {
+		lang = localStorage.getItem('lang') || '';
+	} catch (e) { /* storage blocked */ }
+	if (lang !== 'pt' && lang !== 'en') {
+		lang = (navigator.language || '').toLowerCase().startsWith('pt') ? 'pt' : 'en';
+	}
+	const T = {
+		en: {
+			link: 'LINKING TO SGR A*', download: ['> DOWNLOADING CORE', 'RECEIVING DATA'],
+			compile: ['> COMPILING PHYSICS ENGINE', 'COMPILING'], start: ['> SPINNING UP GRAVITY WELL', 'ENGAGING'],
+			ok: 'OK', fail: 'SIGNAL LOST',
+			missing: 'This browser can\'t run the game: it needs WebGL 2 and WebAssembly. Try an up-to-date Chrome, Edge, Firefox or Safari, or turn on hardware acceleration.',
+		},
+		pt: {
+			link: 'CONECTANDO A SGR A*', download: ['> BAIXANDO NÚCLEO', 'RECEBENDO DADOS'],
+			compile: ['> COMPILANDO MOTOR DE FÍSICA', 'COMPILANDO'], start: ['> ATIVANDO POÇO GRAVITACIONAL', 'INICIANDO'],
+			ok: 'OK', fail: 'SINAL PERDIDO',
+			missing: 'Este navegador não consegue rodar o jogo: ele precisa de WebGL 2 e WebAssembly. Tente um Chrome, Edge, Firefox ou Safari atualizado, ou ative a aceleração de hardware.',
+		},
+	}[lang];
+
+	const steps = [];
+	let shown = 0;
+	stateEl.textContent = T.link;
+
+	function step(phase) {
+		if (steps.includes(phase)) {
+			return;
+		}
+		steps.push(phase);
+		stateEl.textContent = T[phase][1];
+		logEl.innerHTML = '';
+		steps.forEach((p, i) => {
+			logEl.appendChild(document.createTextNode((i ? '\n' : '') + T[p][0] + ' '));
+			if (i < steps.length - 1) {
+				const ok = document.createElement('b');
+				ok.textContent = T.ok;
+				logEl.appendChild(ok);
+			} else {
+				const c = document.createElement('span');
+				c.className = 'cursor';
+				logEl.appendChild(c);
+			}
+		});
+	}
+
+	function show(fraction) {
+		shown = Math.max(shown, Math.min(1, fraction));
+		const lit = Math.round(shown * SEGS);
+		segs.forEach((s, i) => {
+			s.className = i < lit ? (i >= HOT_FROM ? 'hot' : 'on') : '';
+		});
+		pctEl.textContent = String(Math.round(shown * 100)).padStart(3, '0') + '%';
+	}
+
+	// Download fills 80% of the bar. Compiling has no progress events, so the
+	// rest creeps toward 98% until the engine reports it has started.
+	let compileTimer = 0;
+	function compiling() {
+		if (compileTimer) {
+			return;
+		}
+		step('compile');
+		const t0 = performance.now();
+		compileTimer = setInterval(() => {
+			show(0.8 + 0.18 * (1 - Math.exp(-(performance.now() - t0) / 2500)));
+		}, 120);
+	}
+
+	function fail(err) {
+		console.error(err);
+		clearInterval(compileTimer);
+		boot.classList.add('error');
+		stateEl.textContent = T.fail;
+		let msg = 'An unknown error occurred.';
+		if (err instanceof Error) {
+			msg = err.message;
+		} else if (typeof err === 'string') {
+			msg = err;
+		}
+		logEl.textContent = msg;
+	}
+
+	let finished = false;
+	function done() {
+		if (finished) {
+			return;
+		}
+		finished = true;
+		boot.classList.add('gone');
+		setTimeout(() => boot.remove(), 700);
+	}
+	window.planetMergeReady = done;
+
+	const missing = Engine.getMissingFeatures({
+		threads: GODOT_THREADS_ENABLED,
+	});
+
+	if (missing.length !== 0) {
+		fail(T.missing + '\n\n(' + missing.join(', ') + ')');
+		return;
+	}
+
+	step('download');
+	show(0);
+	engine.startGame({
+		'onProgress': function (current, total) {
+			if (current > 0 && total > 0) {
+				show(0.8 * current / total);
+				if (current >= total) {
+					compiling();
+				}
+			}
+		},
+	}).then(() => {
+		compiling();
+		clearInterval(compileTimer);
+		step('start');
+		show(1);
+		// Stay up until the title screen has drawn (the game calls
+		// planetMergeReady), so the fade lands on the same backdrop with no
+		// black frame in between. Give up waiting after a few seconds.
+		setTimeout(done, 6000);
+	}, fail);
+}());
+		</script>
+	</body>
+</html>
