@@ -6,15 +6,13 @@ extends Control
 const GAME := "res://game/game.tscn"
 const SETTINGS := "res://menus/settings/settings.tscn"
 const HIGHSCORES := "res://menus/highscores/highscores.tscn"
-const ORBIT := preload("res://menus/main_menu/menu_orbit.gd")
-
-var _orbit := Node2D.new()
+const HOLO_BG := preload("res://assets/ui/menu_bg.png")
+const HOLO_TITLE := preload("res://assets/ui/title.png")
+const PIXEL_BG := preload("res://assets/ui/menu_bg_pixel.png")
+const PIXEL_TITLE := preload("res://assets/ui/title_pixel.png")
 
 
 func _ready() -> void:
-	_orbit.set_script(ORBIT)
-	add_child(_orbit)
-	move_child(_orbit, 1)
 	%Play.pressed.connect(func(): Router.go(GAME))
 	%Settings.pressed.connect(func(): Router.go(SETTINGS))
 	%Highscores.pressed.connect(func(): Router.go(HIGHSCORES))
@@ -34,27 +32,18 @@ func _ready() -> void:
 	SiteBridge.game_ready()
 
 
-## Nebula shows the pre-rendered Holo Command title screen (black hole,
-## reticle and title art) with the buttons laid out under it; Pixel keeps the
-## pixel-font title and the little animated orbit.
+## Both looks show a pre-rendered title screen (black hole, reticle and title
+## art) with the buttons laid out under it. Pixel uses the same art redrawn in
+## pixels, shown at exactly 3 screen pixels per art pixel.
 func _apply_style() -> void:
-	var holo := not Art.is_pixel()
-	%Backdrop.visible = holo
-	$Starfield.visible = not holo
-	%HoleSpace.visible = holo
-	%TitleArt.visible = holo
-	%Title.visible = not holo
-	%Gap.visible = not holo
-	_orbit.visible = not holo
-	# The art has the black hole at a fixed spot, so the buttons start from
-	# the top instead of being centred.
-	$Center.alignment = BoxContainer.ALIGNMENT_BEGIN if holo else BoxContainer.ALIGNMENT_CENTER
-
-
-## The orbit decoration sits in the gap between the title and the buttons.
-func _process(_delta: float) -> void:
-	var gap: Control = %Gap
-	_orbit.position = gap.global_position + gap.size / 2.0
+	var pix := Art.is_pixel()
+	var filter := CanvasItem.TEXTURE_FILTER_NEAREST if pix else CanvasItem.TEXTURE_FILTER_LINEAR
+	%Backdrop.texture = PIXEL_BG if pix else HOLO_BG
+	%Backdrop.texture_filter = filter
+	%TitleArt.texture = PIXEL_TITLE if pix else HOLO_TITLE
+	%TitleArt.texture_filter = filter
+	%TitleArt.custom_minimum_size.y = PIXEL_TITLE.get_height() * 3 if pix else 230
+	$Center.add_theme_constant_override("separation", 10 if pix else 14)
 
 
 func _set_language(locale: String) -> void:

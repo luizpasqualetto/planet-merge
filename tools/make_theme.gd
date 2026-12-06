@@ -81,6 +81,9 @@ func _init() -> void:
 		th.set_color(c, "Button", HOLO_INK)
 	th.set_color("font_disabled_color", "Button", DIM)
 
+	# Option-row buttons; Nebula draws them like any other button.
+	th.set_type_variation("SmallButton", "Button")
+
 	# Play: the one red, glowing button on a screen.
 	th.set_type_variation("PrimaryButton", "Button")
 	var primary := normal.tinted(HOT, 0.42, 0.12, 14.0)
@@ -162,67 +165,137 @@ func _pbox(fill: Color, border: Color, pad: int) -> StyleBoxFlat:
 
 
 func _pixel_theme() -> void:
-	# Pixel fonts get a little extra letter and word spacing so they stay
-	# readable when the window scales the game down on phones.
-	var body := FontVariation.new()
-	body.base_font = load("res://assets/fonts/PixelifySans-Regular.woff2")
-	body.spacing_glyph = 2
-	body.spacing_space = 6
-	var hero := FontVariation.new()
-	hero.base_font = load("res://assets/fonts/PressStart2P-Regular.woff2")
-	hero.spacing_glyph = 2
+	# Pixel is the Holo Command look redrawn in pixels (the "Display" option):
+	# Silkscreen for buttons, headings and numbers; Pixelify Sans for anything
+	# you read (labels and sentences), since mixed case reads faster.
+	# Sizes are whole multiples of Silkscreen's 8 px grid so every letter stays
+	# crisp, and frames are flat (no dithering behind text) for readability.
+	var silk_b: FontFile = load("res://assets/fonts/silkscreen-latin-700-normal.woff2")
+	var sans := FontVariation.new()
+	sans.base_font = load("res://assets/fonts/PixelifySans-Regular.woff2")
+	sans.spacing_glyph = 1
+	sans.spacing_space = 4
+	var bold := FontVariation.new()
+	bold.base_font = silk_b
+	var wide := FontVariation.new()
+	wide.base_font = silk_b
+	wide.spacing_glyph = 6
 	var th := Theme.new()
-	th.default_font = body
-	th.default_font_size = 34
-	th.set_stylebox("panel", "PanelContainer", _pbox(Color(NAVY, 0.92), ICE, 34))
-	var normal := _pbox(NAVY, ICE, 18)
-	normal.content_margin_left = 32
-	normal.content_margin_right = 32
-	var hover := normal.duplicate()
-	hover.bg_color = NAVY_HI
-	var focus := normal.duplicate()
-	focus.bg_color = WINE
-	focus.border_color = RED
-	var pressed := focus.duplicate()
-	pressed.bg_color = Color("#5a121c")
+	th.default_font = sans
+	th.default_font_size = 32
+
+	var panel := PixelFrameBox.new()
+	panel.line_color = Color(HOLO, 0.8)
+	panel.fill = Color("#070a18", 0.94)
+	panel.cut = 6
+	panel.accent_bar = false
+	panel.set_content_margin_all(28)
+	th.set_stylebox("panel", "PanelContainer", panel)
+
+	var normal := PixelFrameBox.new()
+	normal.set_content_margin_all(14)
+	normal.content_margin_left = 24
+	normal.content_margin_right = 20
+	var hover := normal.tinted(HOLO_INK, Color("#18224a"), Color("#2b3a6a"))
+	var on := normal.tinted(HOT, Color("#2b1830"), Color("#561428"))
+	var on_hover := normal.tinted(Color("#ff8a8a"), Color("#561428"), Color("#a01c34"))
+	var focus := PixelFrameBox.new()
+	focus.line_color = HOT
+	focus.fill = Color(0, 0, 0, 0)
+	focus.rim = Color(0, 0, 0, 0)
+	focus.accent_bar = false
+	var disabled := normal.tinted(Color(DIM, 0.5), Color("#070a18"))
 	th.set_stylebox("normal", "Button", normal)
 	th.set_stylebox("hover", "Button", hover)
+	th.set_stylebox("pressed", "Button", on)
+	th.set_stylebox("hover_pressed", "Button", on_hover)
 	th.set_stylebox("focus", "Button", focus)
-	th.set_stylebox("pressed", "Button", pressed)
-	th.set_stylebox("disabled", "Button", normal)
-	for c in ["font_color", "font_hover_color", "font_pressed_color"]:
-		th.set_color(c, "Button", INK)
-	th.set_color("font_focus_color", "Button", Color("#ff6a6a"))
-	th.set_color("font_disabled_color", "Button", DIM)
-	th.set_stylebox("normal", "LineEdit", _pbox(BG, ICE, 12))
-	th.set_stylebox("focus", "LineEdit", _pbox(BG, RED, 12))
-	th.set_color("font_color", "LineEdit", INK)
-	th.set_color("font_placeholder_color", "LineEdit", DIM)
-	th.set_color("caret_color", "LineEdit", ICE)
-	th.set_constant("caret_width", "LineEdit", PIX)
-	th.set_color("font_color", "Label", INK)
+	th.set_stylebox("disabled", "Button", disabled)
+	th.set_font("font", "Button", bold)
+	th.set_font_size("font_size", "Button", 32)
 	for c in ["font_color", "font_hover_color", "font_focus_color", "font_pressed_color", "font_hover_pressed_color"]:
-		th.set_color(c, "CheckButton", INK)
-	th.set_stylebox("focus", "CheckButton", _pbox(Color(RED, 0.12), RED, 6))
-	th.set_stylebox("slider", "HSlider", _pbox(NAVY, ICE, 3))
-	th.set_stylebox("grabber_area", "HSlider", _pbox(ICE, ICE, 3))
-	th.set_stylebox("grabber_area_highlight", "HSlider", _pbox(Color.WHITE, ICE, 3))
-	th.set_stylebox("focus", "HSlider", _pbox(Color(0, 0, 0, 0), RED, 4))
-	_variation(th, "ScoreLabel", GOLD, 48)
-	_variation(th, "BestLabel", GOLD, 34)
-	_variation(th, "DimLabel", Color("#d6dcf5"), 28)
-	_variation(th, "TitleLabel", INK, 34)
-	th.set_font("font", "TitleLabel", hero)
-	_variation(th, "PopupLabel", Color("#ffd27a"), 36)
+		th.set_color(c, "Button", Color.WHITE)
+	th.set_color("font_disabled_color", "Button", DIM)
+
+	th.set_type_variation("PrimaryButton", "Button")
+	var primary := normal.tinted(Color("#ff8a8a"), Color("#561428"), Color("#a01c34"))
+	primary.content_margin_top = 18
+	primary.content_margin_bottom = 18
+	th.set_stylebox("normal", "PrimaryButton", primary)
+	th.set_stylebox("hover", "PrimaryButton", normal.tinted(Color.WHITE, Color("#a01c34"), HOT))
+	th.set_stylebox("pressed", "PrimaryButton", normal.tinted(Color("#ff8a8a"), Color("#2b1830"), Color("#561428")))
+	th.set_stylebox("focus", "PrimaryButton", StyleBoxEmpty.new())
+	th.set_font("font", "PrimaryButton", wide)
+	th.set_font_size("font_size", "PrimaryButton", 48)
+
+	# Compact buttons for option rows (language, art style, mode tabs) and Save,
+	# where several share a line: Silkscreen's own 3-pixel grid size.
+	th.set_type_variation("SmallButton", "Button")
+	th.set_font_size("font_size", "SmallButton", 24)
+	var small := normal.duplicate()
+	small.content_margin_left = 21
+	small.content_margin_right = 15
+	small.content_margin_top = 15
+	small.content_margin_bottom = 15
+	th.set_stylebox("normal", "SmallButton", small)
+	th.set_stylebox("hover", "SmallButton", _pad_like(hover, small))
+	th.set_stylebox("pressed", "SmallButton", _pad_like(on, small))
+	th.set_stylebox("hover_pressed", "SmallButton", _pad_like(on_hover, small))
+	th.set_stylebox("focus", "SmallButton", _pad_like(focus, small))
+	th.set_stylebox("disabled", "SmallButton", _pad_like(disabled, small))
+
+	var field := normal.tinted(HOLO, Color("#020309"))
+	field.accent_bar = false
+	field.brackets = false
+	field.cut = 2
+	field.set_content_margin_all(12)
+	th.set_stylebox("normal", "LineEdit", field)
+	th.set_stylebox("focus", "LineEdit", field.tinted(HOT, Color("#020309")))
+	th.set_font("font", "LineEdit", sans)
+	th.set_font_size("font_size", "LineEdit", 28)
+	th.set_color("font_color", "LineEdit", Color.WHITE)
+	th.set_color("font_placeholder_color", "LineEdit", DIM)
+	th.set_color("caret_color", "LineEdit", HOLO)
+	th.set_constant("caret_width", "LineEdit", PIX)
+	th.set_color("font_color", "Label", HOLO_INK)
+	for c in ["font_color", "font_hover_color", "font_focus_color", "font_pressed_color", "font_hover_pressed_color"]:
+		th.set_color(c, "CheckButton", HOLO_INK)
+	var check_focus := focus.duplicate()
+	check_focus.brackets = false
+	th.set_stylebox("focus", "CheckButton", check_focus)
+	th.set_stylebox("slider", "HSlider", _pbox(Color("#0d1430"), Color("#2f8fbf"), 3))
+	th.set_stylebox("grabber_area", "HSlider", _pbox(HOLO, HOLO, 3))
+	th.set_stylebox("grabber_area_highlight", "HSlider", _pbox(Color.WHITE, HOLO, 3))
+	th.set_stylebox("focus", "HSlider", _pbox(Color(0, 0, 0, 0), HOT, 4))
+	_variation(th, "ScoreLabel", HOLO_INK, 40)
+	th.set_font("font", "ScoreLabel", bold)
+	_variation(th, "BestLabel", GOLD, 32)
+	th.set_font("font", "BestLabel", bold)
+	_variation(th, "DimLabel", Color("#c8d0f0"), 28)
+	th.set_font("font", "DimLabel", sans)
+	_variation(th, "TitleLabel", HOLO_INK, 48)
+	th.set_font("font", "TitleLabel", bold)
+	th.set_color("font_shadow_color", "TitleLabel", Color("#a01c34"))
+	th.set_constant("shadow_offset_x", "TitleLabel", PIX)
+	th.set_constant("shadow_offset_y", "TitleLabel", PIX)
+	_variation(th, "PopupLabel", GOLD, 32)
+	th.set_font("font", "PopupLabel", bold)
 	th.set_constant("outline_size", "PopupLabel", 9)
 	th.set_color("font_outline_color", "PopupLabel", Color("#1a0a06"))
-	_variation(th, "HeroLabel", Color("#ffd27a"), 60)
-	th.set_font("font", "HeroLabel", hero)
-	th.set_color("font_shadow_color", "HeroLabel", WINE)
+	_variation(th, "HeroLabel", HOLO_INK, 64)
+	th.set_font("font", "HeroLabel", bold)
+	th.set_color("font_shadow_color", "HeroLabel", Color("#a01c34"))
 	th.set_constant("shadow_offset_x", "HeroLabel", 6)
 	th.set_constant("shadow_offset_y", "HeroLabel", 6)
 	th.set_constant("line_spacing", "HeroLabel", 18)
 	print("ui_theme_pixel.tres saved: ", error_string(ResourceSaver.save(th, "res://data/ui_theme_pixel.tres")))
+
+
+func _pad_like(box: StyleBox, like: StyleBox) -> StyleBox:
+	var b: StyleBox = box.duplicate()
+	for side in [SIDE_LEFT, SIDE_TOP, SIDE_RIGHT, SIDE_BOTTOM]:
+		b.set_content_margin(side, like.get_content_margin(side))
+	return b
 
 
 func _variation(th: Theme, name: String, color: Color, size: int) -> void:
