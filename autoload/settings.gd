@@ -12,6 +12,10 @@ const SITE_CODES := {"en_US": "en", "pt_BR": "pt"}
 var music_volume := 0.6
 var sfx_volume := 0.8
 var ui_volume := 0.5
+## Quick mutes from the in-game buttons. They keep the volumes, so unmuting
+## brings back the level set in Settings. Sound effects also silence UI clicks.
+var music_muted := false
+var sfx_muted := false
 var language := ""
 ## The portfolio's language ("en"/"pt") the last time the game looked, so a
 ## change made on the site wins over the language saved here.
@@ -35,6 +39,8 @@ func _ready() -> void:
 		music_volume = cfg.get_value("audio", "music", music_volume)
 		sfx_volume = cfg.get_value("audio", "sfx", sfx_volume)
 		ui_volume = cfg.get_value("audio", "ui", ui_volume)
+		music_muted = cfg.get_value("audio", "music_muted", false)
+		sfx_muted = cfg.get_value("audio", "sfx_muted", false)
 		language = cfg.get_value("general", "language", "")
 		site_language_seen = cfg.get_value("general", "site_language_seen", "")
 		performance_mode = cfg.get_value("general", "performance_mode", false)
@@ -99,11 +105,23 @@ func set_performance_mode(on: bool) -> void:
 
 ## Volumes go to the Music, SFX and UI buses (see default_bus_layout.tres).
 func apply_audio() -> void:
-	for pair in [["Music", music_volume], ["SFX", sfx_volume], ["UI", ui_volume]]:
-		var bus := AudioServer.get_bus_index(pair[0])
+	for row in [["Music", music_volume, music_muted], ["SFX", sfx_volume, sfx_muted], ["UI", ui_volume, sfx_muted]]:
+		var bus := AudioServer.get_bus_index(row[0])
 		if bus >= 0:
-			AudioServer.set_bus_volume_db(bus, linear_to_db(maxf(pair[1], 0.0001)))
-			AudioServer.set_bus_mute(bus, pair[1] <= 0.0)
+			AudioServer.set_bus_volume_db(bus, linear_to_db(maxf(row[1], 0.0001)))
+			AudioServer.set_bus_mute(bus, row[1] <= 0.0 or row[2])
+
+
+func set_music_muted(on: bool) -> void:
+	music_muted = on
+	apply_audio()
+	save()
+
+
+func set_sfx_muted(on: bool) -> void:
+	sfx_muted = on
+	apply_audio()
+	save()
 
 
 func set_volume(which: String, v: float) -> void:
@@ -111,6 +129,12 @@ func set_volume(which: String, v: float) -> void:
 		"music": music_volume = v
 		"sfx": sfx_volume = v
 		"ui": ui_volume = v
+	# Turning a sound up in Settings also lifts its quick mute.
+	if v > 0.0:
+		if which == "music":
+			music_muted = false
+		else:
+			sfx_muted = false
 	apply_audio()
 	save()
 
@@ -132,6 +156,8 @@ func save() -> void:
 	cfg.set_value("audio", "music", music_volume)
 	cfg.set_value("audio", "sfx", sfx_volume)
 	cfg.set_value("audio", "ui", ui_volume)
+	cfg.set_value("audio", "music_muted", music_muted)
+	cfg.set_value("audio", "sfx_muted", sfx_muted)
 	cfg.set_value("general", "language", language)
 	cfg.set_value("general", "site_language_seen", site_language_seen)
 	cfg.set_value("general", "performance_mode", performance_mode)

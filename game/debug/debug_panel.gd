@@ -6,6 +6,9 @@ extends CanvasLayer
 
 var game: Node
 
+## Just below the HUD's button row (see game/hud/hud.tscn).
+const TOP_IN_HARD := 260.0
+
 var _panel := PanelContainer.new()
 var _tier := OptionButton.new()
 var _keep := CheckBox.new()
@@ -152,7 +155,12 @@ func _toggle_fold() -> void:
 func _place() -> void:
 	_panel.reset_size()
 	var screen := get_viewport().get_visible_rect().size
-	_panel.position = Vector2((screen.x - _panel.size.x) / 2.0, screen.y - _panel.size.y - 10.0)
+	var y := screen.y - _panel.size.y - 10.0
+	# Hard mode throws from the bottom of the orbit, so the panel moves up to
+	# sit under the HUD buttons instead of covering the throw spot.
+	if game and game.mode == "hard":
+		y = TOP_IN_HARD
+	_panel.position = Vector2((screen.x - _panel.size.x) / 2.0, y)
 
 
 func setup(g: Node) -> void:

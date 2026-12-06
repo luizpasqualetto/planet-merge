@@ -54,4 +54,7 @@ MODE_HARD,Hard,Difícil
 MODE_NORMAL_DESC,Throw from anywhere on the orbit.,Lance de qualquer ponto da órbita.
 MODE_HARD_DESC,Every throw starts at the bottom. Curve it around the hole.,Todo lançamento sai de baixo. Faça a curva em volta do buraco.
 HUD_BEST_HARD,Hard best,Recorde difícil
+HUD_PAUSE,Pause,Pausar
+HUD_MUSIC,Music on/off,Música liga/desliga
+HUD_SFX,Sound effects on/off,Efeitos sonoros liga/desliga
 HINT_DRAG,Drag along the orbit to throw,Arraste pela órbita para lançar

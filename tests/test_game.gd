@@ -28,6 +28,8 @@ func _ready() -> void:
 	_check(SiteBridge.site_url("pasqualetto.tech") == "/" and SiteBridge.site_url("luizpasqualetto.github.io") == "https://pasqualetto.tech/", "Back to site reaches the portfolio from any host")
 	await _test_performance_mode()
 	await _test_polish()
+	await _test_mute_buttons()
+	await _test_no_overlaps()
 	print("RESULT: ", "FAIL (%d)" % failures if failures else "ALL PASSED")
 	get_tree().quit(1 if failures else 0)
 
@@ -547,3 +549,137 @@ func _test_polish() -> void:
 	_check(g.trauma == 0.0, "no shake in performance mode (reduced motion)")
 	Settings.set_performance_mode(before)
 	await _free(g)
+
+
+func _test_mute_buttons() -> void:
+	var saved := [Settings.music_muted, Settings.sfx_muted]
+	Settings.set_music_muted(false)
+	Settings.set_sfx_muted(false)
+	var g := await _new_game()
+	var music: Button = g.get_node("HUD/MusicButton")
+	var sfx: Button = g.get_node("HUD/SfxButton")
+	var bus := func(n: String) -> bool: return AudioServer.is_bus_mute(AudioServer.get_bus_index(n))
+	music.button_pressed = true
+	_check(Settings.music_muted and bus.call("Music") and not bus.call("SFX"), "the music button mutes only the music")
+	var cfg := ConfigFile.new()
+	cfg.load(Settings.PATH)
+	_check(cfg.get_value("audio", "music_muted", false) == true, "the music mute is saved")
+	sfx.button_pressed = true
+	_check(Settings.sfx_muted and bus.call("SFX") and bus.call("UI"), "the sound button mutes effects and clicks")
+	_check(music.icon.resource_path.ends_with("music_off.svg") and sfx.icon.resource_path.ends_with("sfx_off.svg"), "muted buttons show the crossed-out icons")
+	Art.set_style(Art.PIXEL)
+	_check(music.icon.resource_path.ends_with("pixel_music_off.svg"), "Pixel swaps in the blocky icons")
+	Art.set_style(Art.NEBULA)
+	music.button_pressed = false
+	sfx.button_pressed = false
+	_check(not bus.call("Music") and not bus.call("SFX") and not bus.call("UI"), "pressing again brings the sound back")
+	Settings.set_volume("music", Settings.music_volume)
+	await _free(g)
+	# A new run starts with the saved mute state.
+	Settings.set_music_muted(true)
+	g = await _new_game()
+	_check(g.get_node("HUD/MusicButton").button_pressed, "a new run shows music as muted")
+	await _free(g)
+	Settings.set_music_muted(saved[0])
+	Settings.set_sfx_muted(saved[1])
+
+
+## Every pair of visible buttons and labels under `root` that overlap.
+func _overlapping(root: Node) -> Array[String]:
+	var items: Array[Control] = []
+	var stack: Array[Node] = [root]
+	while stack:
+		var n: Node = stack.pop_back()
+		stack.append_array(n.get_children())
+		if n is Control and n.is_visible_in_tree() and (n is BaseButton or (n is Label and n.text != "")) \
+				and not (n.get_parent() is BaseButton):
+			items.append(n)
+	var out: Array[String] = []
+	for i in items.size():
+		for j in range(i + 1, items.size()):
+			var a := items[i].get_global_rect().grow(-0.5)
+			var b := items[j].get_global_rect().grow(-0.5)
+			# A control inside another one (a label in a panel) isn't an overlap.
+			if a.intersects(b) and not items[i].is_ancestor_of(items[j]) and not items[j].is_ancestor_of(items[i]):
+				out.append("%s / %s" % [items[i].name, items[j].name])
+	return out
+
+
+## Shortest distance from the black hole's centre to a rectangle.
+func _distance_to(r: Rect2) -> float:
+	return C.distance_to(C.clamp(r.position, r.end))
+
+
+func _test_no_overlaps() -> void:
+	var saved := [Settings.game_mode, Settings.debug_tools, Settings.art_style, TranslationServer.get_locale()]
+	Settings.debug_tools = true
+	var problems: Array[String] = []
+	var small: Array[String] = []
+	var in_band: Array[String] = []
+	var debug_ok := true
+	for mode in ["normal", "hard"]:
+		for style in Art.STYLES:
+			for locale in Settings.LOCALES:
+				Settings.game_mode = mode
+				Art.set_style(style)
+				TranslationServer.set_locale(locale)
+				var g := await _new_game()
+				g._hud.show_combo(6)
+				g._hud.set_best(123456)
+				await get_tree().process_frame
+				await get_tree().process_frame
+				var tag := "%s/%s/%s: " % [mode, style, locale]
+				for o in _overlapping(g.get_node("HUD")):
+					problems.append(tag + o)
+				for b in g.get_node("HUD").get_children():
+					if b is BaseButton:
+						var r: Rect2 = b.get_global_rect()
+						# 100 px is 44 CSS px when the game is 568 CSS px tall (iPhone SE in Safari).
+						if r.size.x < 100.0 or r.size.y < 100.0:
+							small.append(tag + "%s %s" % [b.name, r.size])
+						if _distance_to(r) <= Arena.ORBIT_RADIUS + g.get_node("Thrower").AIM_BAND:
+							in_band.append(tag + b.name)
+				var dbg = g.get_node("DebugPanel")
+				dbg.toggle()
+				await get_tree().process_frame
+				await get_tree().process_frame
+				var panel: Rect2 = dbg._panel.get_global_rect()
+				var row_bottom := 0.0
+				for b in g.get_node("HUD").get_children():
+					if b is BaseButton and b.visible:
+						row_bottom = maxf(row_bottom, b.get_global_rect().end.y)
+				if panel.has_point(g.get_node("Thrower").held_position()) and mode == "hard" or panel.position.y < row_bottom:
+					debug_ok = false
+					problems.append(tag + "debug panel %s" % panel)
+				for o in _overlapping(dbg):
+					problems.append(tag + "debug panel: " + o)
+				# The pause menu and game over sit on top of the HUD, so check them alone.
+				g._pause.open()
+				await get_tree().process_frame
+				for o in _overlapping(g._pause):
+					problems.append(tag + "pause: " + o)
+				get_tree().paused = false
+				await _free(g)
+	_check(problems.is_empty(), "no buttons or labels overlap in either mode, style or language %s" % [problems])
+	_check(small.is_empty(), "HUD buttons are at least 44 CSS px on a small phone %s" % [small])
+	_check(in_band.is_empty(), "HUD buttons stay clear of the orbit where you aim %s" % [in_band])
+	_check(debug_ok, "the debug panel stays under the HUD and off the Hard throw spot")
+	for path in ["res://menus/main_menu/main_menu.tscn", "res://menus/settings/settings.tscn", "res://menus/highscores/highscores.tscn"]:
+		var menu_problems: Array[String] = []
+		for style in Art.STYLES:
+			for locale in Settings.LOCALES:
+				Art.set_style(style)
+				TranslationServer.set_locale(locale)
+				var scene: Node = load(path).instantiate()
+				add_child(scene)
+				await get_tree().process_frame
+				await get_tree().process_frame
+				for o in _overlapping(scene):
+					menu_problems.append("%s/%s: %s" % [style, locale, o])
+				scene.queue_free()
+				await get_tree().process_frame
+		_check(menu_problems.is_empty(), "nothing overlaps in %s %s" % [path.get_file(), menu_problems])
+	Settings.game_mode = saved[0]
+	Settings.debug_tools = saved[1]
+	Art.set_style(saved[2])
+	TranslationServer.set_locale(saved[3])
