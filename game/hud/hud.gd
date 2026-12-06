@@ -23,6 +23,11 @@ func _ready() -> void:
 	%PauseButton.pressed.connect(pause_pressed.emit)
 	%DebugButton.pressed.connect(debug_pressed.emit)
 	%DebugButton.visible = Settings.debug_tools
+	# Quick mutes; set_pressed_no_signal so loading doesn't save or click.
+	%MusicButton.set_pressed_no_signal(Settings.music_muted)
+	%SfxButton.set_pressed_no_signal(Settings.sfx_muted)
+	%MusicButton.toggled.connect(Settings.set_music_muted)
+	%SfxButton.toggled.connect(Settings.set_sfx_muted)
 	_preview.draw.connect(_draw_preview)
 	_next_view.visible = false
 	_preview.add_child(_next_view)
