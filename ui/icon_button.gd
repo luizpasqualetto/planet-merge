@@ -13,6 +13,9 @@ const PAD := 16
 
 
 func _ready() -> void:
+	# A little brighter under the pointer, since the Holo frame has no hover state.
+	mouse_entered.connect(func(): self_modulate = Color(1.25, 1.25, 1.25))
+	mouse_exited.connect(func(): self_modulate = Color.WHITE)
 	focus_mode = Control.FOCUS_NONE
 	expand_icon = true
 	icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -27,10 +30,15 @@ func _sync() -> void:
 	var style := Art.style()
 	var which := icon_off if button_pressed and icon_off != "" else icon_name
 	icon = load(PATH % [style, which])
+	for state in ["normal", "hover", "pressed", "hover_pressed", "disabled", "focus"]:
+		remove_theme_stylebox_override(state)
+	if not Art.is_pixel():
+		# The Holo icons carry their own hexagon frame, which turns red when muted.
+		for state in ["normal", "hover", "pressed", "hover_pressed", "disabled", "focus"]:
+			add_theme_stylebox_override(state, StyleBoxEmpty.new())
+		return
 	# The theme's buttons are wide pills with long side margins; keep this
 	# one square with the icon filling it.
-	for state in ["normal", "hover", "pressed", "hover_pressed", "disabled"]:
-		remove_theme_stylebox_override(state)
 	for state in ["normal", "hover", "pressed", "hover_pressed", "disabled"]:
 		var from: String = state
 		# A muted toggle stays calm instead of glowing red like a pressed menu button.
