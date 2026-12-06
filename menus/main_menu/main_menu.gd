@@ -24,8 +24,27 @@ func _ready() -> void:
 	%ModeHard.pressed.connect(func(): _set_mode("hard"))
 	%LangEN.pressed.connect(func(): _set_language("en_US"))
 	%LangPT.pressed.connect(func(): _set_language("pt_BR"))
+	Art.changed.connect(_apply_style)
+	_apply_style()
 	_refresh()
 	%Play.grab_focus()
+
+
+## Nebula shows the pre-rendered Holo Command title screen (black hole,
+## reticle and title art) with the buttons laid out under it; Pixel keeps the
+## pixel-font title and the little animated orbit.
+func _apply_style() -> void:
+	var holo := not Art.is_pixel()
+	%Backdrop.visible = holo
+	$Starfield.visible = not holo
+	%HoleSpace.visible = holo
+	%TitleArt.visible = holo
+	%Title.visible = not holo
+	%Gap.visible = not holo
+	_orbit.visible = not holo
+	# The art has the black hole at a fixed spot, so the buttons start from
+	# the top instead of being centred.
+	$Center.alignment = BoxContainer.ALIGNMENT_BEGIN if holo else BoxContainer.ALIGNMENT_CENTER
 
 
 ## The orbit decoration sits in the gap between the title and the buttons.
