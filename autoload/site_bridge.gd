@@ -38,6 +38,20 @@ func set_site_language(code: String) -> void:
 		storage.setItem(LANG_KEY, code)
 
 
+var _told_ready := false
+
+
+## Tells the web page's loading screen (web/shell.html) that the first screen
+## has drawn, so it can fade out onto it. Only the first call does anything.
+func game_ready() -> void:
+	if _told_ready or not is_web():
+		return
+	_told_ready = true
+	var w = JavaScriptBridge.get_interface("window")
+	if w != null and w.planetMergeReady != null:
+		w.planetMergeReady()
+
+
 ## The portfolio. While the game is served from another host (GitHub Pages or
 ## a subdomain), "Back to site" must name it in full; on the portfolio's own
 ## host "/" is enough.
