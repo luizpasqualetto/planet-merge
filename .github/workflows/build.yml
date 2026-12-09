@@ -31,7 +31,15 @@ jobs:
           python-version: "3.13"
       - run: pip install -r requirements-dev.txt
       - run: python -m pytest -q tests
-      - run: cfn-lint template.yaml
+      - run: cfn-lint template.yaml console/leaderboard.yaml
+      # The Lambda code for the console deploy (docs/online-leaderboard-setup.md).
+      - run: python tools/make_zip.py leaderboard-lambda.zip
+      - uses: actions/upload-artifact@v7
+        with:
+          name: leaderboard-lambda
+          path: |
+            backend/leaderboard-lambda.zip
+            backend/console/leaderboard.yaml
 
   build:
     runs-on: ubuntu-latest
