@@ -56,6 +56,8 @@ func _ready() -> void:
 	_pause.restart_requested.connect(Router.reload)
 	_game_over.play_again.connect(Router.reload)
 	_thrower.start(ladder)
+	# Fresh online board, so game over knows whether the score can make it.
+	Leaderboard.fetch(mode)
 	Tuning.changed.connect(_on_tuning_changed)
 	var debug := DEBUG_PANEL.new()
 	debug.name = "DebugPanel"
@@ -229,4 +231,4 @@ func _end_run() -> void:
 	Audio.set_alarm(false)
 	Audio.play("over")
 	shake(0.5)
-	_game_over.open(score, biggest, ladder.get_tier(biggest).name_key, mode)
+	_game_over.open(score, biggest, ladder.get_tier(biggest).name_key, mode, _clock)

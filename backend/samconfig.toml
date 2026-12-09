@@ -1,0 +1,9 @@
+# Defaults for `sam deploy` (run from this folder). The first deploy uses
+# `sam deploy --guided`, which asks for the region and writes it here.
+version = 0.1
+
+[default.deploy.parameters]
+stack_name = "planet-merge-leaderboard"
+resolve_s3 = true
+capabilities = "CAPABILITY_IAM"
+confirm_changeset = true

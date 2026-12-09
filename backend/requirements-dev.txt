@@ -1,0 +1,6 @@
+# Only for running the tests and tools/admin.py locally. The Lambda itself
+# needs nothing beyond boto3, which the AWS runtime already includes.
+boto3
+moto[dynamodb]>=5
+pytest
+cfn-lint

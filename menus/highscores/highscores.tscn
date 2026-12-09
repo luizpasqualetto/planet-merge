@@ -52,6 +52,47 @@ size_flags_horizontal = 3
 toggle_mode = true
 text = "MODE_HARD"
 
+[node name="Scopes" type="HBoxContainer" parent="Panel/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="ScopeLocal" type="Button" parent="Panel/VBox/Scopes"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"SmallButton"
+toggle_mode = true
+text = "HIGHSCORES_LOCAL"
+
+[node name="ScopeOnline" type="Button" parent="Panel/VBox/Scopes"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"SmallButton"
+toggle_mode = true
+text = "HIGHSCORES_ONLINE"
+
+[node name="StatusRow" type="HBoxContainer" parent="Panel/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Status" type="Label" parent="Panel/VBox/StatusRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"DimLabel"
+horizontal_alignment = 1
+autowrap_mode = 2
+
+[node name="Retry" type="Button" parent="Panel/VBox/StatusRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 4
+theme_type_variation = &"SmallButton"
+text = "HIGHSCORES_RETRY"
+
 [node name="Empty" type="Label" parent="Panel/VBox"]
 unique_name_in_owner = true
 layout_mode = 2
@@ -60,10 +101,16 @@ text = "HIGHSCORES_EMPTY"
 horizontal_alignment = 1
 autowrap_mode = 2
 
-[node name="List" type="GridContainer" parent="Panel/VBox"]
+[node name="Scroll" type="ScrollContainer" parent="Panel/VBox"]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_vertical = 3
+horizontal_scroll_mode = 0
+
+[node name="List" type="GridContainer" parent="Panel/VBox/Scroll"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
 theme_override_constants/h_separation = 22
 theme_override_constants/v_separation = 12
 columns = 4

@@ -30,6 +30,7 @@ func _ready() -> void:
 	await _test_polish()
 	await _test_mute_buttons()
 	await _test_no_overlaps()
+	await _test_leaderboard()
 	print("RESULT: ", "FAIL (%d)" % failures if failures else "ALL PASSED")
 	get_tree().quit(1 if failures else 0)
 
@@ -619,12 +620,29 @@ func _overlapping(root: Node) -> Array[String]:
 	var out: Array[String] = []
 	for i in items.size():
 		for j in range(i + 1, items.size()):
-			var a := items[i].get_global_rect().grow(-0.5)
-			var b := items[j].get_global_rect().grow(-0.5)
+			var a := _visible_rect(items[i]).grow(-0.5)
+			var b := _visible_rect(items[j]).grow(-0.5)
+			# Scrolled out of sight.
+			if a.size.x <= 0.0 or a.size.y <= 0.0 or b.size.x <= 0.0 or b.size.y <= 0.0:
+				continue
 			# A control inside another one (a label in a panel) isn't an overlap.
 			if a.intersects(b) and not items[i].is_ancestor_of(items[j]) and not items[j].is_ancestor_of(items[i]):
 				out.append("%s / %s" % [items[i].name, items[j].name])
 	return out
+
+
+## The part of a control that can be seen: rows inside a scrolling list are
+## cut off at the list's edges.
+func _visible_rect(c: Control) -> Rect2:
+	var r := c.get_global_rect()
+	var p := c.get_parent()
+	while p != null:
+		if p is ScrollContainer:
+			r = r.intersection((p as Control).get_global_rect())
+			if r.size == Vector2.ZERO:
+				return Rect2()
+		p = p.get_parent()
+	return r
 
 
 ## Shortest distance from the black hole's centre to a rectangle.
@@ -707,3 +725,89 @@ func _test_no_overlaps() -> void:
 	Settings.debug_tools = saved[1]
 	Art.set_style(saved[2])
 	TranslationServer.set_locale(saved[3])
+
+
+func _test_leaderboard() -> void:
+	var saved_url := Leaderboard.api_url
+	var saved_style := Art.style()
+	var saved_locale := TranslationServer.get_locale()
+	Leaderboard.set_url("")
+	_check(not Leaderboard.enabled() and not Leaderboard.qualifies(5000, "normal"), "with no API URL the online board is off")
+	var hs: Node = load("res://menus/highscores/highscores.tscn").instantiate()
+	add_child(hs)
+	await get_tree().process_frame
+	_check(not hs.get_node("%Scopes").visible, "Highscores hides the Local / Online switch when the board is off")
+	hs.queue_free()
+	await get_tree().process_frame
+
+	# Port 9 on this machine refuses connections, like a phone with no signal.
+	Leaderboard.set_url("http://127.0.0.1:9/")
+	_check(Leaderboard.api_url == "http://127.0.0.1:9", "a trailing slash in the API URL is dropped")
+	_check(Leaderboard.qualifies(1, "normal"), "before a board is fetched any score may try the online board")
+	Leaderboard.fetch("normal", true)
+	await Leaderboard.loaded
+	_check(Leaderboard.load_errors.get("normal", "") == "offline", "a failed fetch is reported as offline")
+	var ok: bool = await Leaderboard.submit("Ana", 100, 2, 60.0, "normal")
+	_check(not ok and Leaderboard.last_error == "offline" and not Leaderboard.submitting, "a failed submit ends cleanly with an error")
+
+	var rows := []
+	for i in 50:
+		rows.append({rank = i + 1, id = "id%d" % i, name = "Player%d" % i, score = 10000 - i * 100, tier = 10 - i % 11, date = "2026-12-09"})
+	rows.append("junk")
+	var clean: Array = Leaderboard._clean_rows(rows)
+	_check(clean.size() == 50 and clean[3].score == 9700 and clean[3].name == "Player3", "server rows are typed and junk is skipped")
+	Leaderboard.boards["normal"] = clean
+	Leaderboard.load_errors["normal"] = ""
+	Leaderboard._fetched_at["normal"] = Time.get_ticks_msec() / 1000.0
+	_check(not Leaderboard.qualifies(5100, "normal") and Leaderboard.qualifies(5101, "normal"), "a full online board needs a score above #50")
+
+	# Game over offers the name box for a score that only makes the online board.
+	var saved_lists: Dictionary = Highscores.lists.duplicate(true)
+	Highscores.lists = {"normal": [], "hard": []}
+	for i in 10:
+		Highscores.add("L%d" % i, 90000, 0, "normal")
+	var g := await _new_game()
+	g._game_over.open(6000, 7, "TIER_GAS", "normal", 300.0)
+	await get_tree().process_frame
+	_check(g._game_over.get_node("%NameRow").visible and g._game_over.get_node("%Public").visible \
+			and not g._game_over.get_node("%NewHighscore").visible, "game over offers the online board when only it can take the score")
+	_check(_overlapping(g._game_over).is_empty(), "game over has no overlaps with the online note %s" % [_overlapping(g._game_over)])
+	await _free(g)
+	Highscores.lists = saved_lists
+	Highscores.last_rank = -1
+
+	# The online board on the Highscores screen, in each look and language.
+	Leaderboard.just_submitted = false
+	Leaderboard.last_id = "id2"
+	Leaderboard.last_mode = "normal"
+	var problems: Array[String] = []
+	for style in Art.STYLES:
+		for locale in Settings.LOCALES:
+			Art.set_style(style)
+			TranslationServer.set_locale(locale)
+			for failed in [false, true]:
+				Leaderboard.load_errors["normal"] = "offline" if failed else ""
+				# Fresh, so the screen shows these rows without asking the (absent) server.
+				Leaderboard._fetched_at["normal"] = Time.get_ticks_msec() / 1000.0 + 1e6
+				hs = load("res://menus/highscores/highscores.tscn").instantiate()
+				add_child(hs)
+				await get_tree().process_frame
+				await get_tree().process_frame
+				var tag := "%s/%s/%s: " % [style, locale, "failed" if failed else "ok"]
+				if not hs.online or hs.get_node("%List").get_child_count() != 200:
+					problems.append(tag + "online board not shown (%d cells, online %s, loading %s, %d rows)" % [hs.get_node("%List").get_child_count(), hs.online, Leaderboard.loading, Leaderboard.boards.get("normal", []).size()])
+				if hs.get_node("%Retry").visible != failed:
+					problems.append(tag + "retry button")
+				for o in _overlapping(hs) + _unreachable(hs):
+					problems.append(tag + o)
+				hs._show("normal", false)
+				await get_tree().process_frame
+				if hs.get_node("%StatusRow").visible or hs.get_node("%List").get_child_count() != 4 * Highscores.entries("normal").size():
+					problems.append(tag + "local board")
+				hs.queue_free()
+				await get_tree().process_frame
+	_check(problems.is_empty(), "the online board shows 50 rows, Retry when offline, and nothing overlaps %s" % [problems])
+	Art.set_style(saved_style)
+	TranslationServer.set_locale(saved_locale)
+	Leaderboard.set_url(saved_url)
+	Leaderboard.last_id = ""

@@ -58,3 +58,15 @@ HUD_PAUSE,Pause,Pausar
 HUD_MUSIC,Music on/off,Música liga/desliga
 HUD_SFX,Sound effects on/off,Efeitos sonoros liga/desliga
 HINT_DRAG,Drag along the orbit to throw,Arraste pela órbita para lançar
+HIGHSCORES_LOCAL,This device,Neste aparelho
+HIGHSCORES_ONLINE,Online,Online
+HIGHSCORES_RETRY,Retry,Tentar de novo
+HIGHSCORES_ONLINE_EMPTY,No online scores yet. Be the first!,Nenhum recorde online ainda. Seja o primeiro!
+LB_LOADING,Loading the online board...,Carregando o placar online...
+LB_SENDING,Sending your score...,Enviando sua pontuação...
+LB_OFFLINE,Couldn't reach the online board. Your scores are still saved on this device.,Não foi possível acessar o placar online. Suas pontuações continuam salvas neste aparelho.
+LB_SENT,"Your score is #%d online!","Sua pontuação é a nº %d online!"
+LB_NOT_SENT,Saved on this device but not online.,"Salvo neste aparelho, mas não online."
+LB_NAME_REJECTED,That name isn't allowed online. Saved on this device only.,Esse nome não é permitido online. Salvo só neste aparelho.
+LB_RATE_LIMITED,Too many scores sent. Try again later.,Muitas pontuações enviadas. Tente mais tarde.
+GAMEOVER_PUBLIC,Your name and score will appear on the public online board.,Seu nome e pontuação vão aparecer no placar online público.
