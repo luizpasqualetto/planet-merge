@@ -28,6 +28,7 @@ Router="*res://autoload/router.gd"
 SiteBridge="*res://autoload/site_bridge.gd"
 Tuning="*res://autoload/tuning.gd"
 Art="*res://art/art.gd"
+Leaderboard="*res://autoload/leaderboard.gd"
 
 [display]
 
@@ -90,6 +91,12 @@ power_down={
 
 locale/translations=PackedStringArray("res://i18n/translations.en_US.translation", "res://i18n/translations.pt_BR.translation")
 locale/fallback="en_US"
+
+[planet_merge]
+
+; The online leaderboard's API (backend/, see docs/online-leaderboard-setup.md).
+; Empty turns it off. CI fills it from the repository variable LEADERBOARD_API_URL.
+leaderboard/api_url=""
 
 [physics]
 

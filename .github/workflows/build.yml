@@ -17,6 +17,30 @@ env:
   GODOT_VERSION: "4.7.2"
 
 jobs:
+  # The online leaderboard's Lambda (backend/): unit tests and a template check.
+  backend:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+      - run: pip install -r requirements-dev.txt
+      - run: python -m pytest -q tests
+      - run: cfn-lint template.yaml console/leaderboard.yaml
+      # The Lambda code for the console deploy (docs/online-leaderboard-setup.md).
+      - run: python tools/make_zip.py leaderboard-lambda.zip
+      - uses: actions/upload-artifact@v7
+        with:
+          name: leaderboard-lambda
+          path: |
+            backend/leaderboard-lambda.zip
+            backend/console/leaderboard.yaml
+
   build:
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -58,6 +82,18 @@ jobs:
           $GODOT --headless --path . res://tests/test_game.tscn 2>&1 | tee test.log
           # A script error can abort a test before its checks run, so fail on any.
           if grep -q "SCRIPT ERROR" test.log; then echo "::error::Script errors during tests"; exit 1; fi
+
+      # The ApiUrl output of the planet-merge-leaderboard stack (us-east-1).
+      # Set the repository variable LEADERBOARD_API_URL (Settings > Secrets and
+      # variables > Actions > Variables) to point builds at another stack.
+      # Applied after the tests so they never reach the live API.
+      - name: Point the game at the online leaderboard
+        env:
+          API_URL: ${{ vars.LEADERBOARD_API_URL || 'https://06xh8abwt1.execute-api.us-east-1.amazonaws.com' }}
+        run: |
+          case "$API_URL" in https://*) ;; *) echo "::error::LEADERBOARD_API_URL must start with https://"; exit 1;; esac
+          sed -i "s|^leaderboard/api_url=.*|leaderboard/api_url=\"$API_URL\"|" project.godot
+          grep '^leaderboard/api_url=' project.godot
 
       - name: Export web build
         run: |

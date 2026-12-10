@@ -1,0 +1,119 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Transform: AWS::Serverless-2016-10-31
+Description: >
+  Planet Merge online leaderboard. One HTTP API, one Lambda, one DynamoDB
+  table. Setup guide: docs/online-leaderboard-setup.md.
+
+Parameters:
+  AllowedOrigins:
+    Type: CommaDelimitedList
+    Default: "https://luizpasqualetto.github.io,https://pasqualetto.tech,https://www.pasqualetto.tech"
+    Description: Web pages allowed to call the API from a browser (scheme + host, no path, no trailing slash).
+  MaxScoreNormal:
+    Type: Number
+    Default: 250000
+    Description: Highest score accepted in Normal mode.
+  MaxScoreHard:
+    Type: Number
+    Default: 250000
+    Description: Highest score accepted in Hard mode.
+  MaxPointsPerSecond:
+    Type: Number
+    Default: 40
+    Description: Fastest believable scoring rate. Test bots make about 9 points a second.
+  SubmitsPerHour:
+    Type: Number
+    Default: 20
+    Description: Scores one visitor (IP address) may post per hour.
+  IpSalt:
+    Type: String
+    Default: ""
+    NoEcho: true
+    Description: Optional secret mixed into the hashed IP addresses used for rate limiting.
+
+Globals:
+  Function:
+    Runtime: python3.14
+    Architectures: [arm64]
+    MemorySize: 128
+    Timeout: 6
+
+Resources:
+  ScoresTable:
+    Type: AWS::DynamoDB::Table
+    # Keep the scores if the stack is ever deleted or the table replaced.
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
+    Properties:
+      AttributeDefinitions:
+        - { AttributeName: pk, AttributeType: S }
+        - { AttributeName: sk, AttributeType: S }
+      KeySchema:
+        - { AttributeName: pk, KeyType: HASH }
+        - { AttributeName: sk, KeyType: RANGE }
+      # 10 read and 10 write units stay inside DynamoDB's always-free 25 + 25.
+      BillingMode: PROVISIONED
+      ProvisionedThroughput:
+        ReadCapacityUnits: 10
+        WriteCapacityUnits: 10
+      TimeToLiveSpecification:
+        AttributeName: expires
+        Enabled: true
+
+  LeaderboardApi:
+    Type: AWS::Serverless::HttpApi
+    Properties:
+      CorsConfiguration:
+        AllowOrigins: !Ref AllowedOrigins
+        AllowMethods: [GET, POST, OPTIONS]
+        AllowHeaders: [content-type]
+        MaxAge: 600
+      # Caps the whole API, whoever calls it, so a flood can't run up a bill.
+      DefaultRouteSettings:
+        ThrottlingRateLimit: 10
+        ThrottlingBurstLimit: 20
+
+  LeaderboardFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: src/
+      Handler: app.handler
+      Description: Planet Merge leaderboard (GET and POST /scores)
+      Environment:
+        Variables:
+          TABLE_NAME: !Ref ScoresTable
+          MAX_SCORE_NORMAL: !Ref MaxScoreNormal
+          MAX_SCORE_HARD: !Ref MaxScoreHard
+          MAX_POINTS_PER_SECOND: !Ref MaxPointsPerSecond
+          SUBMITS_PER_HOUR: !Ref SubmitsPerHour
+          IP_SALT: !Ref IpSalt
+      Policies:
+        - DynamoDBCrudPolicy:
+            TableName: !Ref ScoresTable
+      Events:
+        GetScores:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref LeaderboardApi
+            Path: /scores
+            Method: GET
+        PostScore:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref LeaderboardApi
+            Path: /scores
+            Method: POST
+
+  LeaderboardLogs:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub /aws/lambda/${LeaderboardFunction}
+      RetentionInDays: 14
+
+Outputs:
+  ApiUrl:
+    Description: Paste this into the game (see the setup guide, step 4).
+    Value: !Sub https://${LeaderboardApi}.execute-api.${AWS::Region}.amazonaws.com
+  TableName:
+    Description: DynamoDB table with the scores (for tools/admin.py).
+    Value: !Ref ScoresTable

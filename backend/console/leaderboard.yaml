@@ -1,0 +1,171 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: >
+  Planet Merge online leaderboard, console edition: the same API, Lambda and
+  table as backend/template.yaml, but plain CloudFormation, so it can be
+  created from the AWS console with "Upload a template file". The function
+  starts with placeholder code; upload leaderboard-lambda.zip to it afterwards
+  (docs/online-leaderboard-setup.md, part A).
+
+Parameters:
+  AllowedOrigins:
+    Type: CommaDelimitedList
+    Default: "https://luizpasqualetto.github.io,https://pasqualetto.tech,https://www.pasqualetto.tech"
+    Description: Web pages allowed to call the API from a browser (scheme + host, no path, no trailing slash).
+  MaxScoreNormal:
+    Type: Number
+    Default: 250000
+    Description: Highest score accepted in Normal mode.
+  MaxScoreHard:
+    Type: Number
+    Default: 250000
+    Description: Highest score accepted in Hard mode.
+  MaxPointsPerSecond:
+    Type: Number
+    Default: 40
+    Description: Fastest believable scoring rate. Test bots make about 9 points a second.
+  SubmitsPerHour:
+    Type: Number
+    Default: 20
+    Description: Scores one visitor (IP address) may post per hour.
+  IpSalt:
+    Type: String
+    Default: ""
+    NoEcho: true
+    Description: Optional secret mixed into the hashed IP addresses used for rate limiting.
+
+Resources:
+  ScoresTable:
+    Type: AWS::DynamoDB::Table
+    # Keep the scores if the stack is ever deleted or the table replaced.
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
+    Properties:
+      AttributeDefinitions:
+        - { AttributeName: pk, AttributeType: S }
+        - { AttributeName: sk, AttributeType: S }
+      KeySchema:
+        - { AttributeName: pk, KeyType: HASH }
+        - { AttributeName: sk, KeyType: RANGE }
+      # 10 read and 10 write units stay inside DynamoDB's always-free 25 + 25.
+      BillingMode: PROVISIONED
+      ProvisionedThroughput:
+        ReadCapacityUnits: 10
+        WriteCapacityUnits: 10
+      TimeToLiveSpecification:
+        AttributeName: expires
+        Enabled: true
+
+  FunctionRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal: { Service: lambda.amazonaws.com }
+            Action: sts:AssumeRole
+      ManagedPolicyArns:
+        - !Sub arn:${AWS::Partition}:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole
+      Policies:
+        - PolicyName: scores-table
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Effect: Allow
+                Action: [dynamodb:GetItem, dynamodb:PutItem, dynamodb:UpdateItem, dynamodb:DeleteItem, dynamodb:Query]
+                Resource: !GetAtt ScoresTable.Arn
+
+  LeaderboardFunction:
+    Type: AWS::Lambda::Function
+    Properties:
+      Description: Planet Merge leaderboard (GET and POST /scores)
+      Runtime: python3.14
+      Architectures: [arm64]
+      MemorySize: 128
+      Timeout: 6
+      Handler: index.handler
+      Role: !GetAtt FunctionRole.Arn
+      # Placeholder until leaderboard-lambda.zip is uploaded in the Lambda console.
+      Code:
+        ZipFile: |
+          import json
+          def handler(event, context):
+              return {"statusCode": 503, "headers": {"content-type": "application/json"},
+                      "body": json.dumps({"error": "code_not_uploaded"})}
+      Environment:
+        Variables:
+          TABLE_NAME: !Ref ScoresTable
+          MAX_SCORE_NORMAL: !Ref MaxScoreNormal
+          MAX_SCORE_HARD: !Ref MaxScoreHard
+          MAX_POINTS_PER_SECOND: !Ref MaxPointsPerSecond
+          SUBMITS_PER_HOUR: !Ref SubmitsPerHour
+          IP_SALT: !Ref IpSalt
+
+  LeaderboardLogs:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub /aws/lambda/${LeaderboardFunction}
+      RetentionInDays: 14
+
+  LeaderboardApi:
+    Type: AWS::ApiGatewayV2::Api
+    Properties:
+      Name: planet-merge-leaderboard
+      ProtocolType: HTTP
+      CorsConfiguration:
+        AllowOrigins: !Ref AllowedOrigins
+        AllowMethods: [GET, POST, OPTIONS]
+        AllowHeaders: [content-type]
+        MaxAge: 600
+
+  LambdaIntegration:
+    Type: AWS::ApiGatewayV2::Integration
+    Properties:
+      ApiId: !Ref LeaderboardApi
+      IntegrationType: AWS_PROXY
+      IntegrationUri: !GetAtt LeaderboardFunction.Arn
+      PayloadFormatVersion: "2.0"
+
+  GetScoresRoute:
+    Type: AWS::ApiGatewayV2::Route
+    Properties:
+      ApiId: !Ref LeaderboardApi
+      RouteKey: GET /scores
+      Target: !Sub integrations/${LambdaIntegration}
+
+  PostScoreRoute:
+    Type: AWS::ApiGatewayV2::Route
+    Properties:
+      ApiId: !Ref LeaderboardApi
+      RouteKey: POST /scores
+      Target: !Sub integrations/${LambdaIntegration}
+
+  DefaultStage:
+    Type: AWS::ApiGatewayV2::Stage
+    Properties:
+      ApiId: !Ref LeaderboardApi
+      StageName: $default
+      AutoDeploy: true
+      # Caps the whole API, whoever calls it, so a flood can't run up a bill.
+      DefaultRouteSettings:
+        ThrottlingRateLimit: 10
+        ThrottlingBurstLimit: 20
+
+  ApiInvokePermission:
+    Type: AWS::Lambda::Permission
+    Properties:
+      Action: lambda:InvokeFunction
+      FunctionName: !Ref LeaderboardFunction
+      Principal: apigateway.amazonaws.com
+      SourceArn: !Sub arn:${AWS::Partition}:execute-api:${AWS::Region}:${AWS::AccountId}:${LeaderboardApi}/*
+
+Outputs:
+  ApiUrl:
+    Description: Paste this into the game (setup guide, step 4).
+    Value: !Sub https://${LeaderboardApi}.execute-api.${AWS::Region}.amazonaws.com
+  TableName:
+    Description: DynamoDB table with the scores.
+    Value: !Ref ScoresTable
+  FunctionName:
+    Description: Upload leaderboard-lambda.zip to this function.
+    Value: !Ref LeaderboardFunction

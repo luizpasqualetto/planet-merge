@@ -51,6 +51,15 @@ the language picked on the portfolio (localStorage `lang`), and a change made on
 the site later still wins over the one saved in the game. Switching in the game
 writes it back, so "Back to site" lands in the same language.
 
+**Online leaderboard.** Highscores has a **This device / Online** switch when
+the game knows an API address (Project Settings `planet_merge/leaderboard/api_url`,
+filled at build time from the repository variable `LEADERBOARD_API_URL`). The
+online board is a worldwide top 50 per mode; a score that could make it is sent
+when the player saves their name, and the local top 10 keeps working offline.
+The server side (API Gateway, one Lambda, DynamoDB) is in `backend/`, with
+unit tests; setting it up in AWS is described step by step in
+[docs/online-leaderboard-setup.md](docs/online-leaderboard-setup.md).
+
 **Performance mode.** On by default for visitors who prefer reduced motion. It
 draws at 720x1280 and scales up instead of at the screen's full resolution,
 bakes the whole backdrop into one texture, freezes animated surfaces and drops
@@ -73,7 +82,9 @@ and use **Run in Browser** at the top right.
 | Folder | What's in it |
 | --- | --- |
 | `art/` | Art autoload (style switch), body/black hole views and shaders |
-| `autoload/` | Settings, Highscores, Audio, Router, SiteBridge, Tuning |
+| `autoload/` | Settings, Highscores, Leaderboard (online board), Audio, Router, SiteBridge, Tuning |
+| `backend/` | The online leaderboard's AWS SAM template, Lambda and its tests |
+| `docs/` | Setup guides (online leaderboard on AWS) |
 | `data/` | `planet_ladder.tres` (the 11 tiers: radius, points, drop chance, colour) and `ui_theme.tres` |
 | `game/` | The play screen and one folder per scene (arena, thrower, planet, danger ring, HUD, pause, game over, effects) |
 | `i18n/` | `translations.csv` with every visible word in EN-US and PT-BR |
