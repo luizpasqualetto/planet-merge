@@ -176,6 +176,11 @@ The result should show `"statusCode": 201`. Reload the browser tab (allow up to 
 
 ## Step 4. Point the game at the API
 
+> **Already done (2026-12-10):** the stack is deployed in us-east-1 and its
+> ApiUrl, `https://06xh8abwt1.execute-api.us-east-1.amazonaws.com`, is the
+> default in `.github/workflows/build.yml`. The repository variable below only
+> overrides it.
+
 1. GitHub → the `planet-merge` repository → **Settings → Secrets and variables
    → Actions → Variables → New repository variable**.
 2. Name `LEADERBOARD_API_URL`, value your ApiUrl (no trailing slash needed).
@@ -237,8 +242,9 @@ score is logged with its reason (`too_fast`, `name_rejected`, …).
 
 ## Step 8. Turn it off
 
-- **Hide it in the game:** delete the `LEADERBOARD_API_URL` variable and re-run
-  the build. Local highscores keep working.
+- **Hide it in the game:** remove the default ApiUrl from
+  `.github/workflows/build.yml` (and any `LEADERBOARD_API_URL` variable) and
+  re-run the build. Local highscores keep working.
 - **Remove it from AWS:** **CloudFormation → planet-merge-leaderboard →
   Delete** (or `sam delete --stack-name planet-merge-leaderboard`). The scores table is kept on purpose (so a mistake can't wipe the board);
   delete it in the DynamoDB console if you really want it gone.

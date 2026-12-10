@@ -83,12 +83,13 @@ jobs:
           # A script error can abort a test before its checks run, so fail on any.
           if grep -q "SCRIPT ERROR" test.log; then echo "::error::Script errors during tests"; exit 1; fi
 
-      # Settings > Secrets and variables > Actions > Variables: LEADERBOARD_API_URL
-      # is the ApiUrl output of the backend stack. Unset leaves the online board off.
+      # The ApiUrl output of the planet-merge-leaderboard stack (us-east-1).
+      # Set the repository variable LEADERBOARD_API_URL (Settings > Secrets and
+      # variables > Actions > Variables) to point builds at another stack.
+      # Applied after the tests so they never reach the live API.
       - name: Point the game at the online leaderboard
-        if: vars.LEADERBOARD_API_URL != ''
         env:
-          API_URL: ${{ vars.LEADERBOARD_API_URL }}
+          API_URL: ${{ vars.LEADERBOARD_API_URL || 'https://06xh8abwt1.execute-api.us-east-1.amazonaws.com' }}
         run: |
           case "$API_URL" in https://*) ;; *) echo "::error::LEADERBOARD_API_URL must start with https://"; exit 1;; esac
           sed -i "s|^leaderboard/api_url=.*|leaderboard/api_url=\"$API_URL\"|" project.godot
