@@ -37,6 +37,7 @@ BODY_MAX = 1024
 # handful of table reads instead of one per visitor.
 CACHE_SECONDS = float(os.environ.get("CACHE_SECONDS", "10"))
 INVERT = 10**13
+RANK_PAGES_MAX = 3
 
 _table = None
 _cache: dict[tuple[str, int], tuple[float, list]] = {}
@@ -180,7 +181,11 @@ def post_score(event: dict, ip: str) -> dict:
     # Rank = 1 + entries that sort above this one.
     above = table().query(KeyConditionExpression=Key("pk").eq(pk) & Key("sk").gt(sk), Select="COUNT")
     count = above["Count"]
-    while "LastEvaluatedKey" in above:
+    # At most a few pages, so one submit can't read a huge table; past that the
+    # rank is a lower bound, which only matters far below the visible top 50.
+    pages = 1
+    while "LastEvaluatedKey" in above and pages < RANK_PAGES_MAX:
+        pages += 1
         above = table().query(KeyConditionExpression=Key("pk").eq(pk) & Key("sk").gt(sk),
                               Select="COUNT", ExclusiveStartKey=above["LastEvaluatedKey"])
         count += above["Count"]
