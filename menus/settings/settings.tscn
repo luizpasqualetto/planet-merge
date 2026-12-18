@@ -128,11 +128,6 @@ unique_name_in_owner = true
 layout_mode = 2
 text = "SETTINGS_FULLSCREEN"
 
-[node name="Debug" type="CheckButton" parent="Panel/VBox"]
-unique_name_in_owner = true
-layout_mode = 2
-text = "SETTINGS_DEBUG"
-
 [node name="Clear" type="Button" parent="Panel/VBox"]
 unique_name_in_owner = true
 layout_mode = 2

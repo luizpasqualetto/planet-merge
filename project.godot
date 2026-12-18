@@ -11,6 +11,7 @@ config_version=5
 [application]
 
 config/name="Planet Merge"
+config/version="1.1"
 config/description="Drop celestial bodies, merge twins and grow them from an asteroid to a Sun."
 run/main_scene="res://menus/main_menu/main_menu.tscn"
 config/features=PackedStringArray("4.7", "GL Compatibility")

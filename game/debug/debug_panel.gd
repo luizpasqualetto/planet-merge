@@ -1,6 +1,6 @@
 extends CanvasLayer
-## In-game tuning tool. Open it with F3, or with the DBG button that appears
-## when Settings → Debug tools is on. It can spawn any tier, set the tier you
+## In-game tuning tool. Hidden until the player taps the title art on the main
+## menu 5 times (see Settings.debug_tools); then the DBG button and F3 open it. It can spawn any tier, set the tier you
 ## are holding, change the physics values live (they are saved), and clear
 ## the pile. The words here are for development only and aren't translated.
 
@@ -35,6 +35,8 @@ func toggle() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if not Settings.debug_tools:
+		return
 	if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_F3:
 		toggle()
 		get_viewport().set_input_as_handled()

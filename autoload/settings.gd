@@ -23,8 +23,12 @@ var site_language_seen := ""
 var performance_mode := false
 var last_name := ""
 var fullscreen := false
-## Shows the DBG button in game. F3 opens the debug panel either way.
+## The hidden debug tools: the DBG button in game and F3. Unlocked (and locked
+## again) by tapping the title art on the main menu 5 times in a row.
 var debug_tools := false
+## The last version whose notes the player has seen. A different version
+## shows the notes once when the main menu opens.
+var seen_version := ""
 ## "nebula" or "pixel"; see the Art autoload.
 var art_style := "nebula"
 ## "normal" (throw from anywhere on the orbit) or "hard" (throw only from the
@@ -49,6 +53,7 @@ func _ready() -> void:
 		debug_tools = cfg.get_value("general", "debug_tools", false)
 		art_style = cfg.get_value("general", "art_style", "nebula")
 		game_mode = cfg.get_value("general", "game_mode", "normal")
+		seen_version = cfg.get_value("general", "seen_version", "")
 	else:
 		performance_mode = SiteBridge.prefers_reduced_motion()
 	var site := SiteBridge.site_language()
@@ -95,6 +100,16 @@ func set_game_mode(m: String) -> void:
 	if m not in ["normal", "hard"]:
 		return
 	game_mode = m
+	save()
+
+
+func set_debug_tools(on: bool) -> void:
+	debug_tools = on
+	save()
+
+
+func set_seen_version(v: String) -> void:
+	seen_version = v
 	save()
 
 
@@ -166,5 +181,6 @@ func save() -> void:
 	cfg.set_value("general", "debug_tools", debug_tools)
 	cfg.set_value("general", "art_style", art_style)
 	cfg.set_value("general", "game_mode", game_mode)
+	cfg.set_value("general", "seen_version", seen_version)
 	cfg.save(PATH)
 	changed.emit()
