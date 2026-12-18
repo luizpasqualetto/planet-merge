@@ -827,7 +827,7 @@ func _test_play_area() -> void:
 	for t in ladder.tiers:
 		if t.drop_weight > 0:
 			biggest_throw = maxf(biggest_throw, t.radius)
-	_check(Arena.DANGER_RADIUS >= 285.0, "the pile has more room inside the danger ring than 1.0 (263)")
+	_check(Arena.DANGER_RADIUS >= 275.0, "the pile has more room inside the danger ring than 1.0 (263)")
 	_check(Arena.ORBIT_RADIUS - biggest_throw >= Arena.DANGER_RADIUS, "a held body never reaches over the danger ring")
 	_check(Arena.CENTER.x - Arena.ORBIT_RADIUS >= 20.0, "the orbit stays on the 720 px wide screen")
 

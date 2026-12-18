@@ -6,11 +6,11 @@ extends Node2D
 const CENTER := Vector2(360, 690)
 const HOLE_RADIUS := 36.0
 ## 1.1: the throw lane between the orbit and the danger ring is narrower
-## (42 px, was 62) and the pile has more room inside the ring (288, was 263).
-## The held body never reaches past the ring: 330 - 288 = 42 > Ice (41),
+## (50 px, was 62) and the pile has more room inside the ring (280, was 263).
+## The held body never reaches past the ring: 330 - 280 = 50 > Ice (41),
 ## the biggest body you can be given to throw.
 const ORBIT_RADIUS := 330.0
-const DANGER_RADIUS := 288.0
+const DANGER_RADIUS := 280.0
 
 const ICE := Color(0.561, 0.827, 1.0)
 
