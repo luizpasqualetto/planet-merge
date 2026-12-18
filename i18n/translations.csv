@@ -44,7 +44,6 @@ ART_NEBULA,Nebula,Nebulosa
 ART_PIXEL,Pixel,Pixel
 SETTINGS_PERFORMANCE,Performance mode,Modo desempenho
 SETTINGS_FULLSCREEN,Fullscreen,Tela cheia
-SETTINGS_DEBUG,Debug tools,Depuração
 SETTINGS_CLEAR,Clear highscores,Apagar recordes
 SETTINGS_CLEAR_CONFIRM,Are you sure?,Tem certeza?
 YES,Yes,Sim
@@ -70,3 +69,15 @@ LB_NOT_SENT,Saved on this device but not online.,"Salvo neste aparelho, mas não
 LB_NAME_REJECTED,That name isn't allowed online. Saved on this device only.,Esse nome não é permitido online. Salvo só neste aparelho.
 LB_RATE_LIMITED,Too many scores sent. Try again later.,Muitas pontuações enviadas. Tente mais tarde.
 GAMEOVER_PUBLIC,Your name and score will appear on the public online board.,Seu nome e pontuação vão aparecer no placar online público.
+VERSION_BUTTON,v%s // What's new,v%s // Novidades
+NOTES_TITLE,What's new,Novidades
+NOTES_VERSION,Version %s,Versão %s
+NOTES_OK,Got it,Entendi
+NOTES_1_1_A,"More room for the pile: the red danger line has moved out, so your worlds can stack higher before the alarm.","Mais espaço para a pilha: a linha vermelha de perigo foi afastada, então seus mundos podem se empilhar mais antes do alarme."
+NOTES_1_1_B,The throwing orbit sits a little wider and closer to the danger line.,A órbita de lançamento ficou um pouco mais aberta e mais perto da linha de perigo.
+NOTES_1_1_C,The version number now shows on the title screen. Tap it any time to read these notes.,O número da versão agora aparece na tela inicial. Toque nele quando quiser para ler estas notas.
+NOTES_1_1_D,A tidier Settings screen.,Tela de configurações mais enxuta.
+NOTES_1_0_A,"Normal and Hard modes, each with its own highscores.","Modos Normal e Difícil, cada um com seus próprios recordes."
+NOTES_1_0_B,Online leaderboard next to your local highscores.,Placar online ao lado dos seus recordes locais.
+NOTES_1_0_C,"Nebula and Pixel looks, in English and Portuguese.","Visuais Nebulosa e Pixel, em inglês e português."
+NOTES_1_0_D,Performance mode for older phones.,Modo desempenho para celulares mais antigos.

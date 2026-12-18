@@ -66,8 +66,14 @@ bakes the whole backdrop into one texture, freezes animated surfaces and drops
 clouds, glow and merge particles. In both modes the nebula haze is rendered once
 and only the stars are drawn live.
 
-**Debug tools.** Press **F3** in a run, or turn on Settings → Debug tools and tap
-**DBG** in the HUD. Pick a tier to hold (every throw uses it), spawn one at the
+**Version.** `application/config/version` in `project.godot` (1.1). It shows
+in the main menu's bottom-right corner; tapping it opens the "What's new"
+notes (`ui/version_notes.gd`, text in `i18n/translations.csv`), which also
+pop up once per new version.
+
+**Debug tools.** Hidden: tap the black hole or the title art on the main menu
+5 times in a row (nothing shows; 5 more taps hide them again). Then press
+**F3** in a run or tap **DBG** in the HUD. Pick a tier to hold (every throw uses it), spawn one at the
 centre, clear the pile, end the run (to try the game over screen), and tune
 gravity, flight/settled drag, hole spin, max throw speed and the minimum throw
 live. Values persist in `user://tuning.cfg`; **Copy values** puts

@@ -9,6 +9,9 @@ var failures := 0
 
 
 func _ready() -> void:
+	# The menus pop up the version notes for a version not seen yet; the menu
+	# tests below look at the menus themselves.
+	Settings.seen_version = VersionNotes.current()
 	await _test_pair_merges_once()
 	await _test_crowded_pile()
 	await _test_two_suns()
@@ -31,6 +34,9 @@ func _ready() -> void:
 	await _test_mute_buttons()
 	await _test_no_overlaps()
 	await _test_leaderboard()
+	_test_play_area()
+	await _test_secret_debug()
+	await _test_version_notes()
 	print("RESULT: ", "FAIL (%d)" % failures if failures else "ALL PASSED")
 	get_tree().quit(1 if failures else 0)
 
@@ -811,3 +817,134 @@ func _test_leaderboard() -> void:
 	TranslationServer.set_locale(saved_locale)
 	Leaderboard.set_url(saved_url)
 	Leaderboard.last_id = ""
+
+
+## 1.1's bigger play area: more room inside the danger ring, and a body held on
+## the orbit never reaches over the ring.
+func _test_play_area() -> void:
+	var biggest_throw := 0.0
+	var ladder: PlanetLadder = load("res://data/planet_ladder.tres")
+	for t in ladder.tiers:
+		if t.drop_weight > 0:
+			biggest_throw = maxf(biggest_throw, t.radius)
+	_check(Arena.DANGER_RADIUS >= 285.0, "the pile has more room inside the danger ring than 1.0 (263)")
+	_check(Arena.ORBIT_RADIUS - biggest_throw >= Arena.DANGER_RADIUS, "a held body never reaches over the danger ring")
+	_check(Arena.CENTER.x - Arena.ORBIT_RADIUS >= 20.0, "the orbit stays on the 720 px wide screen")
+
+
+## Taps the main menu at a point, the way a click or a touch reaches it.
+func _tap(menu: Control, at: Vector2) -> void:
+	var e := InputEventMouseButton.new()
+	e.button_index = MOUSE_BUTTON_LEFT
+	e.pressed = true
+	e.position = at
+	menu._gui_input(e)
+
+
+func _test_secret_debug() -> void:
+	var saved := Settings.debug_tools
+	Settings.debug_tools = false
+	var settings: Node = load("res://menus/settings/settings.tscn").instantiate()
+	add_child(settings)
+	await get_tree().process_frame
+	_check(settings.find_child("Debug", true, false) == null, "Settings no longer has a Debug tools switch")
+	settings.queue_free()
+	var menu: Control = load("res://menus/main_menu/main_menu.tscn").instantiate()
+	add_child(menu)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	var title: Vector2 = menu.get_node("%TitleArt").get_global_rect().get_center()
+	var hole: Vector2 = menu.get_node("%HoleSpace").get_global_rect().get_center()
+	var shown_before := menu.get_children().size()
+	for i in 4:
+		_tap(menu, title)
+	_check(not Settings.debug_tools, "4 taps on the title don't unlock the debug tools")
+	_tap(menu, Vector2(40, 1240))
+	_tap(menu, title)
+	_check(not Settings.debug_tools, "a tap elsewhere starts the count again")
+	for i in 4:
+		_tap(menu, hole)
+	_check(Settings.debug_tools, "5 taps on the title art or black hole unlock the debug tools")
+	_check(menu.get_children().size() == shown_before, "unlocking shows nothing new on the menu")
+	menu.queue_free()
+	await get_tree().process_frame
+	var g := await _new_game()
+	_check(g.get_node("HUD/DebugButton").visible, "the DBG button shows in game once unlocked")
+	await _free(g)
+	# 5 more taps hide them again; F3 does nothing while they're hidden.
+	menu = load("res://menus/main_menu/main_menu.tscn").instantiate()
+	add_child(menu)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	for i in 5:
+		_tap(menu, title)
+	_check(not Settings.debug_tools, "5 more taps hide the debug tools again")
+	menu.queue_free()
+	g = await _new_game()
+	_check(not g.get_node("HUD/DebugButton").visible, "no DBG button while the debug tools are hidden")
+	var f3 := InputEventKey.new()
+	f3.pressed = true
+	f3.physical_keycode = KEY_F3
+	g.get_node("DebugPanel")._unhandled_input(f3)
+	_check(not g.get_node("DebugPanel").visible, "F3 doesn't open the debug panel while it's hidden")
+	await _free(g)
+	Settings.set_debug_tools(saved)
+
+
+func _test_version_notes() -> void:
+	_check(VersionNotes.current() == "1.1", "the game is version 1.1")
+	var saved := [Settings.seen_version, Settings.art_style, TranslationServer.get_locale()]
+	Settings.seen_version = "1.0"
+	var menu: Control = load("res://menus/main_menu/main_menu.tscn").instantiate()
+	add_child(menu)
+	for i in 4:
+		await get_tree().process_frame
+	var notes = menu.get_node_or_null("VersionNotes")
+	_check(notes != null, "a returning player sees the version notes")
+	_check(menu.get_node("%Version").text.begins_with("v1.1"), "the menu shows the version number")
+	_check(Settings.seen_version == "1.1", "the notes count as seen")
+	if notes:
+		notes.close()
+	await get_tree().process_frame
+	menu.queue_free()
+	await get_tree().process_frame
+	menu = load("res://menus/main_menu/main_menu.tscn").instantiate()
+	add_child(menu)
+	for i in 4:
+		await get_tree().process_frame
+	_check(menu.get_node_or_null("VersionNotes") == null, "the notes show once per version")
+	menu.get_node("%Version").pressed.emit()
+	await get_tree().process_frame
+	_check(menu.get_node_or_null("VersionNotes") != null, "tapping the version number opens the notes")
+	menu.queue_free()
+	await get_tree().process_frame
+	# Readable and tappable in both looks and languages.
+	var problems: Array[String] = []
+	for style in Art.STYLES:
+		for locale in Settings.LOCALES:
+			Art.set_style(style)
+			TranslationServer.set_locale(locale)
+			menu = load("res://menus/main_menu/main_menu.tscn").instantiate()
+			add_child(menu)
+			await get_tree().process_frame
+			menu.show_notes()
+			for i in 3:
+				await get_tree().process_frame
+			var n: Control = menu.get_node("VersionNotes")
+			var tag := "%s/%s: " % [style, locale]
+			for o in _overlapping(n):
+				problems.append(tag + o)
+			for o in _unreachable(n):
+				problems.append(tag + o)
+			var panel: Rect2 = n.get_node("Panel").get_global_rect()
+			if not Rect2(0, 0, 720, 1280).encloses(panel):
+				problems.append(tag + "panel off screen %s" % panel)
+			var ok: Rect2 = n._ok.get_global_rect()
+			if ok.size.y < 100.0:
+				problems.append(tag + "Got it is %s" % ok.size)
+			menu.queue_free()
+			await get_tree().process_frame
+	_check(problems.is_empty(), "the version notes fit and nothing overlaps %s" % [problems])
+	Settings.seen_version = saved[0]
+	Art.set_style(saved[1])
+	TranslationServer.set_locale(saved[2])

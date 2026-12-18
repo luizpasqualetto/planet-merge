@@ -10,6 +10,14 @@ const HOLO_BG := preload("res://assets/ui/menu_bg.png")
 const HOLO_TITLE := preload("res://assets/ui/title.png")
 const PIXEL_BG := preload("res://assets/ui/menu_bg_pixel.png")
 const PIXEL_TITLE := preload("res://assets/ui/title_pixel.png")
+## Taps on the title art that unlock (or lock again) the hidden debug tools.
+const SECRET_TAPS := 5
+## Longest pause between those taps, in seconds.
+const SECRET_GAP := 1.5
+
+var _taps := 0
+var _last_tap := -100.0
+var _notes: VersionNotes
 
 
 func _ready() -> void:
@@ -22,6 +30,7 @@ func _ready() -> void:
 	%ModeHard.pressed.connect(func(): _set_mode("hard"))
 	%LangEN.pressed.connect(func(): _set_language("en_US"))
 	%LangPT.pressed.connect(func(): _set_language("pt_BR"))
+	%Version.pressed.connect(show_notes)
 	Art.changed.connect(_apply_style)
 	_apply_style()
 	_refresh()
@@ -30,6 +39,37 @@ func _ready() -> void:
 	await get_tree().process_frame
 	await get_tree().process_frame
 	SiteBridge.game_ready()
+	# New and returning players see what changed, once per version.
+	if Settings.seen_version != VersionNotes.current():
+		show_notes()
+
+
+func show_notes() -> void:
+	if is_instance_valid(_notes):
+		return
+	Settings.set_seen_version(VersionNotes.current())
+	_notes = VersionNotes.new()
+	_notes.name = "VersionNotes"
+	add_child(_notes)
+	_notes.closed.connect(func(): %Play.grab_focus())
+
+
+## The secret: tapping the black hole or the title art 5 times in a row
+## unlocks the debug tools in game (or hides them again). Nothing on screen
+## changes and no sound plays, so it stays a secret.
+func _gui_input(event: InputEvent) -> void:
+	if not (event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT):
+		return
+	var at: Vector2 = get_global_transform() * event.position
+	if not (%TitleArt.get_global_rect().has_point(at) or %HoleSpace.get_global_rect().has_point(at)):
+		_taps = 0
+		return
+	var now := Time.get_ticks_msec() / 1000.0
+	_taps = _taps + 1 if now - _last_tap <= SECRET_GAP else 1
+	_last_tap = now
+	if _taps >= SECRET_TAPS:
+		_taps = 0
+		Settings.set_debug_tools(not Settings.debug_tools)
 
 
 ## Both looks show a pre-rendered title screen (black hole, reticle and title
@@ -44,6 +84,7 @@ func _apply_style() -> void:
 	%TitleArt.texture_filter = filter
 	%TitleArt.custom_minimum_size.y = PIXEL_TITLE.get_height() * 3 if pix else 230
 	$Center.add_theme_constant_override("separation", 10 if pix else 14)
+	%Version.add_theme_font_size_override("font_size", 24 if pix else 24)
 
 
 func _set_language(locale: String) -> void:
@@ -66,3 +107,4 @@ func _refresh() -> void:
 	%Best.text = "%s %d" % [tr("HUD_BEST_HARD" if hard else "HUD_BEST"), best]
 	%LangEN.button_pressed = Settings.language == "en_US"
 	%LangPT.button_pressed = Settings.language == "pt_BR"
+	%Version.text = tr("VERSION_BUTTON") % VersionNotes.current()

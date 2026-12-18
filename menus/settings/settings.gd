@@ -1,5 +1,5 @@
 extends Control
-## Volumes, language, art style (Nebula or Pixel), performance mode, fullscreen (desktop), debug tools and
+## Volumes, language, art style (Nebula or Pixel), performance mode, fullscreen (desktop) and
 ## clearing the highscores. Opened from the main menu as its own screen, or on
 ## top of the pause menu, in which case Back just closes it.
 
@@ -25,10 +25,6 @@ func _ready() -> void:
 	%Fullscreen.visible = not SiteBridge.is_web()
 	%Fullscreen.button_pressed = Settings.fullscreen
 	%Fullscreen.toggled.connect(Settings.set_fullscreen)
-	%Debug.button_pressed = Settings.debug_tools
-	%Debug.toggled.connect(func(on):
-		Settings.debug_tools = on
-		Settings.save())
 	%Clear.pressed.connect(_ask_clear)
 	%ConfirmYes.pressed.connect(_clear)
 	%ConfirmNo.pressed.connect(func(): %Confirm.visible = false)

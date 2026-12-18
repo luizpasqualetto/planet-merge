@@ -16,7 +16,7 @@ const DEFAULTS := {
 	"settled_damp": 1.5,
 	## How fast the hole turns and drags the pile around (radians/s).
 	"hole_spin": 0.25,
-	## Sideways throw speed at full drag, px/s. Keep under sqrt(gravity × 325).
+	## Sideways throw speed at full drag, px/s. Keep under sqrt(gravity × orbit radius 330).
 	"max_side_speed": 560.0,
 	## Smallest drag (0..1 of a full sweep) that throws. Less than this only
 	## moves the body, so a tap never drops one straight in.
